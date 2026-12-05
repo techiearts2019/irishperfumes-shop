@@ -1,0 +1,39 @@
+{
+  "summary": "Full regression pass after MongoDB->MySQL migration (mysql_store.py adapter). Existing suites reused and all pass: test_mysql_store.py, test_api_flow.py, test_reviews_wishlist.py, test_notifications.py, test_bag_reminder.py, test_announcement_links.py. Added /app/backend/tests/test_mysql_regression.py (29/29 PASS) covering: storefront public endpoints (12 seed perfumes, filters, sort by min_final, search), auth isolation (unauth -> 401, member -> /admin/* 403, admin -> 200), coupon validation (WELCOME10 applies on subtotal>=999 with coupon_discount=230 off 2299; bogus code returns 'This code isn't valid.'), admin stock update persists (verified via GET), 10-way parallel PUT /admin/products/{id}/stock all 200 (no 500s), 10-way parallel PUT /me/cart all 200, admin CRUD on TEST_ product (create/edit discount_percent=20/hide-from-storefront), coupon TEST_REG CRUD + deactivate, offer+banner soft-delete, all admin read pages (dashboard, orders, transactions incl CSV export, reviews, users, settings), and BACKEND RESTART PERSISTENCE: `sudo supervisorctl restart backend` then snapshot compare of products/offers/banners/coupons -> identical (still 12 seeds + 3 offers + 1 banner + original coupons, no duplicate seeding). Frontend UI (Playwright on preview URL): home shows announcement-code-0 (WELCOME10), 12 product cards, bestsellers row; shop lists 12; product page /product/connemara-vetiver renders low-stock-nudge 'Only 3 left in 50 ml — order soon'; add-to-cart works (nav count 1); bag drawer: bogus 'BOGUSXYZ' -> coupon-error 'This code isn't valid.'; 'WELCOME10' -> coupon-success 'Code WELCOME10 applied.' and Totals show 'Coupon WELCOME10 −₹230, Total ₹2,069' on a ₹2,299 subtotal; coupon-remove clears it. Admin sign-in via Clerk ticket worked; /admin, /admin/products (12 rows, 24 inline stock inputs), /admin/settings, /admin/coupons, /admin/offers, /admin/banners, /admin/orders, /admin/transactions, /admin/reviews, /admin/users all render without error text. Backend logs (/var/log/supervisor/backend.err.log) show no functional tracebacks after the run — only expected 'Table already exists' warnings on startup and asyncio.CancelledError from the graceful shutdown during the deliberate restart test; both benign. All TEST_ test data cleaned up (0 leftover rows in products/offers/banners/coupons).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /admin/products", "issue": "Slug uniqueness check is TOCTOU (find_one then insert_one). When two POSTs race with the same name, the loser raises mysql_store.DuplicateKeyError which becomes a 500 instead of being caught and retried with a new suffix or returned as 409. Observed once in backend.err.log during parallel test setup. Consider wrapping the insert in try/except DuplicateKeyError and retry with a new uuid suffix."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_mysql_regression.py",
+    "/app/backend/tests/test_mysql_store.py",
+    "/app/test_reports/pytest/regression_results.xml",
+    "/app/tests/test_api_flow.py",
+    "/app/tests/test_reviews_wishlist.py",
+    "/app/tests/test_notifications.py",
+    "/app/tests/test_bag_reminder.py",
+    "/app/tests/test_announcement_links.py"
+  ],
+  "action_items": [
+    "(Optional, minor) Wrap POST /admin/products insert in try/except mysql_store.DuplicateKeyError and retry with a fresh slug suffix, or return 409 — currently this races window raises 500."
+  ],
+  "critical_code_review_comments": [
+    "server.py admin_create_product: slug-collision check is find-then-insert — race window can trigger DuplicateKeyError -> 500. Low-risk since admin UI is single-user but fixable with one try/except.",
+    "mysql_store.py CACHED_TABLES 15s cache is correctly bypassed on writes made through the app; direct DB writes via test_db() will lag up to 15s for catalogue endpoints — documented behaviour, confirmed in testing.",
+    "aiomysql Connection.__del__ raises 'Event loop is closed' at the end of every short-lived script that creates a Store and exits. Cosmetic, pollutes stderr. Could be silenced by explicit `await store.close()` or an atexit hook in Store; not functionally breaking.",
+    "GET /products/{slug} returns {product, related} — fine, but some older tests in the repo assumed a flat product object. Not a bug, just note for future consumers."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_mysql_regression.py (new)"
+  ],
+  "success_rate": {"backend": "100% (29/29 new + 6/6 pre-existing)", "frontend": "100% on tested flows"},
+  "test_credentials": "admin+clerk_test@example.com and shopper+clerk_test@example.com via Clerk sign-in ticket helper (/app/tests/clerk_helpers.py); created/verified via Clerk dev instance.",
+  "seed_data_creation": "All test records were TEST_ prefixed and hard-deleted via db.<table>.delete_many({id: ...}) in finally blocks. Final verification found 0 leftover TEST_ rows in products/offers/banners/coupons. Original stock values were snapshotted and restored (connemara-vetiver 50ml stock returned to 3). No seeded or user data was modified.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "MySQL migration: all data is now in the user's remote MariaDB via /app/backend/mysql_store.py (motor-like sync API; supports $set/$inc/$pull/array_filters, upserts, unique indexes incl uq_slug, DuplicateKeyError, ReturnDocument.AFTER). Access from tests via clerk_helpers.test_db() (blocking wrapper). Correct POST /cart/quote field name is `coupon_code` (not `code`). CartDrawer apply button is data-testid=`coupon-apply-btn` (not coupon-apply). /products/{slug} returns {product, related}. Rich product fields include min_final (effective price after category discount + product discount + size sale_price), on_sale flag per size, low_stock_size={ml, left}, bestseller (bool), rating_avg/count. Backend restart (sudo supervisorctl restart backend) is idempotent: ensure_schema + import_old_database + seed do not duplicate the 12 seed perfumes, 3 offers, 1 banner, or coupons on re-run. Expect ~0.25s per DB round trip from preview -> remote MySQL; admin/product pages take 1-3s, not a bug. Cache: direct writes via test_db() lag up to 15s on catalogue endpoints; API writes are immediate.",
+  "rca of the issue": "N/A — full MySQL regression PASS. The only backend tracebacks observed were (a) a one-off DuplicateKeyError 500 from admin_create_product race (minor, action item above) and (b) asyncio.CancelledError during the explicit backend restart (expected graceful-shutdown behaviour)."
+}
