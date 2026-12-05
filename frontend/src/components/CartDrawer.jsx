@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useCart } from "@/context/CartContext";
 import { API, imgSrc, inr } from "@/lib/api";
+import { SavingsNote } from "@/components/SavingsNote";
 
 export const useQuote = (items, coupon) => {
   const [quote, setQuote] = useState(null);
@@ -57,7 +58,7 @@ export const Totals = ({ q }) => (
     {q.coupon_discount > 0 && <div className="flex justify-between text-[#012967]"><dt>Coupon {q.coupon_code}</dt><dd>−{inr(q.coupon_discount)}</dd></div>}
     <div className="flex justify-between"><dt className="text-[#6E645E]">Shipping</dt><dd>{q.shipping ? inr(q.shipping) : "Free"}</dd></div>
     <div className="flex justify-between pt-3 border-t border-[#E8E0D6] text-base font-medium text-[#012967]"><dt>Total</dt><dd data-testid="order-total">{inr(q.total)}</dd></div>
-    {q.total_savings > 0 && <p className="text-xs text-[#012967] text-right" data-testid="total-savings">You save {inr(q.total_savings)} · taxes included</p>}
+    <p className="text-xs text-[#6E645E] text-right">Taxes included</p>
   </dl>
 );
 
@@ -127,6 +128,7 @@ export const CartDrawer = () => {
             {quote && (
               <div className="border-t border-[#E8E0D6] px-6 py-5 space-y-4 bg-white/60">
                 <CouponBox coupon={coupon} setCoupon={setCoupon} error={quote.coupon_error} applied={quote.coupon_code} />
+                <SavingsNote q={quote} />
                 <Totals q={quote} />
                 <button data-testid="cart-checkout-btn" onClick={checkout} className="w-full rounded-full bg-[#012967] text-white py-3.5 text-sm tracking-wide hover:bg-[#001A45] transition-colors">Checkout</button>
               </div>

@@ -33,6 +33,8 @@ Storefront (home, shop filters/search/sort, product page with sizes + notes, off
 - Clickable announcements (2026-12-05): each message has link_type (none/offer/category/product/sale/shop) + link_value; /api/store returns href (resolved via banner_href, ended offers fall back to /offers). Bar renders linked messages as router Links with an arrow. Test: /app/tests/test_announcement_links.py.
 - Coupon copy chip (2026-12-05): /api/store adds `code` to each announcement when its text mentions an active, unexpired, not-used-up coupon (whole-word, case-insensitive). Bar renders it as a dashed "WELCOME10 · Copy" chip; tap copies to clipboard (textarea fallback), shows a tick + toast. Works alongside message links.
 - Auto-apply code (2026-12-05): tapping the code chip also calls setCoupon (bag drawer + checkout quote use it), copies it, chip shows "Applied". Cart fix: save effect now runs before the auth effect so Add-to-bag taps made before sign-in status loads aren't lost; sign-out clears the browser bag and coupon (account bag stays on the server).
+- Savings note (2026-12-05): SavingsNote.jsx (navy card with sparkle burst, re-pops when savings change) shown above totals in bag drawer and checkout when quote.total_savings > 0; detail line shows sale + coupon split, or "Thanks to code X" / "On sale prices". Replaced the old small "You save" line in Totals with "Taxes included".
+
 
 
 

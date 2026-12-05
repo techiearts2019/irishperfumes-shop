@@ -4,6 +4,7 @@ import { useAuth, useUser } from "@clerk/react";
 import { Lock, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { CouponBox, Totals } from "@/components/CartDrawer";
+import { SavingsNote } from "@/components/SavingsNote";
 import { useCart } from "@/context/CartContext";
 import { authed, errMsg, imgSrc, inr } from "@/lib/api";
 import { payWithRazorpay } from "@/lib/razorpay";
@@ -107,6 +108,7 @@ export default function Checkout() {
               {(quote?.issues || []).map((i) => <p key={i} className="text-xs text-[#B3261E]">{i}</p>)}
             </div>
             {quote && <CouponBox coupon={coupon} setCoupon={setCoupon} error={quote.coupon_error} applied={quote.coupon_code} />}
+            {quote && <SavingsNote q={quote} />}
             {quote && <Totals q={quote} />}
             <button data-testid="pay-now-btn" disabled={busy || !quote?.lines?.length} onClick={pay}
               className="w-full rounded-full bg-[#012967] text-white py-4 text-sm tracking-wide inline-flex items-center justify-center gap-2 hover:bg-[#001A45] transition-colors disabled:opacity-50">
