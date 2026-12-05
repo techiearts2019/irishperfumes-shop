@@ -72,3 +72,6 @@ Collect Razorpay keys → test checkout end to end → replace sample content/br
 ## Dec 2026 - Bag stock warning + dashboard low stock list
 - Quote lines carry `stock_left` (when <=5). `StockLeft` (CartDrawer.jsx) shows "Only N left" / "You have the last N" in bag and checkout summary (`cart-stock-left-{slug}-{ml}`); bag + button disabled at the limit.
 - Admin dashboard low-stock list (already existed) now sorted fewest first, shows count, "Sold out", hidden flag and a link to Products (`low-stock-row-{slug}-{ml}`).
+
+## Dec 2026 - Quick restock
+- `PUT /api/admin/products/{pid}/stock` {ml, stock} (admin only; triggers back-in-stock alerts when a sold-out size is refilled). Dashboard low-stock rows have an inline number box + Save (`restock-input-{slug}-{ml}`, `restock-save-{slug}-{ml}`).

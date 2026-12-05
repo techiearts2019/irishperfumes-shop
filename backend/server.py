@@ -983,6 +983,23 @@ async def admin_update_product(pid: str, body: ProductIn):
     return res
 
 
+class StockIn(BaseModel):
+    ml: int
+    stock: int = Field(ge=0, le=100000)
+
+
+@admin.put("/products/{pid}/stock")
+async def admin_set_stock(pid: str, body: StockIn):
+    before = await db.products.find_one({"id": pid, "sizes.ml": body.ml}, {"_id": 0, "sizes": 1, "hidden": 1})
+    if not before:
+        raise HTTPException(404, "That perfume size was not found")
+    await db.products.update_one({"id": pid}, {"$set": {"sizes.$[s].stock": body.stock}}, array_filters=[{"s.ml": body.ml}])
+    was = next(s["stock"] for s in before["sizes"] if s["ml"] == body.ml)
+    if was <= 0 < body.stock and not before.get("hidden"):
+        background(process_stock_alerts(8))
+    return {"id": pid, "ml": body.ml, "stock": body.stock}
+
+
 MIME_TYPES = {"jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png", "webp": "image/webp", "gif": "image/gif"}
 
 
