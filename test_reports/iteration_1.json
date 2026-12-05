@@ -1,0 +1,20 @@
+{
+  "summary": "Full e2e test of Clickable Announcements. Backend regression (/app/tests/test_announcement_links.py) passes. Frontend: admin link-type/value dropdowns work; invalid save (category without value) shows toast 'Message 1: choose where it links to.' and does not save; valid save shows 'Saved'; choices persist after reload; storefront renders announcement-link-{k} with correct hrefs (/shop?category=women and /product/atlantic-cliff), countdown chip renders for end=tomorrow, rotation flips opacity after ~5s, click navigates to product page. No overflow at 1440px (sw=cw=1440) or 390px (sw=cw=390). Saving from Admin -> Discounts (save-cat-discounts) preserves announcement links (TEST_prod_message retained /product/atlantic-cliff href). Final cleanup restored announcements to one message 'Flat 10% off your first order — code WELCOME10', no end, link_type none. Shipping (99 / 1999) and discounts left untouched.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/tests/test_announcement_links.py"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "AnnouncementBar.jsx: setInterval re-starts whenever `paused` toggles; a hover resets the 5s rotation timer. Minor UX nit — spec says 'pauses on hover' so acceptable.",
+    "AnnouncementBar.jsx live filter uses msgs state so expired messages drop without a visible reflow; fine.",
+    "Discounts.useSettings.save always includes announcements from current state — relies on Discounts page having loaded settings before saving (it does via useAdmin). Verified: saving on Discounts page preserved links set elsewhere."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "test_credentials": "admin+clerk_test@example.com / Test-pass-12345! via Clerk sign-in ticket",
+  "seed_data_creation": "Created and then removed one TEST_prod_message announcement row. Announcements restored to single WELCOME10 message with no link/end as required.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Clerk ticket flow via /app/tests/clerk_helpers.py works. For admin UI tests: generate sign-in ticket, navigate to /sign-in?__clerk_ticket=... (fallback: window.Clerk.client.signIn.create then setActive). StoreSettings is reached at /admin/offers; scroll store-settings into view before interacting. All announcement selectors (announcement-link-type-{k}, announcement-link-value-{k}, announcement-text-{k}, announcement-end-{k}, announcement-remove-{k}, announcement-add, save-settings) work. Storefront link selector: announcement-link-{k}; countdown: announcement-countdown.",
+  "rca of the issue": "N/A — feature works as specified."
+}
