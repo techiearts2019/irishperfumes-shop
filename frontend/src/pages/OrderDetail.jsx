@@ -59,7 +59,7 @@ export default function OrderDetail() {
     }
   };
 
-  if (error) return <div className="max-w-xl mx-auto px-4 py-32 text-center"><p className="font-display text-4xl text-[#244235]">Order not found</p><Link to="/orders" className="underline mt-4 inline-block">My orders</Link></div>;
+  if (error) return <div className="max-w-xl mx-auto px-4 py-32 text-center"><p className="font-display text-4xl text-[#012967]">Order not found</p><Link to="/orders" className="underline mt-4 inline-block">My orders</Link></div>;
   if (!o) return <div className="py-32 text-center text-[#6E645E]">Loading…</div>;
   const paid = o.payment_status === "paid";
   const canRetry = !paid && o.status !== "cancelled";
@@ -68,27 +68,27 @@ export default function OrderDetail() {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-8 pt-10 sm:pt-16" data-testid="order-detail-page">
       {paid && o.status === "paid" && (
-        <div className="rounded-[24px] bg-[#E8EFEA] p-6 flex gap-4 items-start mb-10" data-testid="order-confirmation">
-          <CheckCircle2 className="w-6 h-6 text-[#244235] shrink-0" />
-          <div><p className="font-display text-2xl text-[#244235]">Thank you — your order is confirmed</p><p className="text-sm text-[#5A524C] mt-1">We'll prepare your perfumes and update the status here once they ship.</p></div>
+        <div className="rounded-[24px] bg-[#E6ECF7] p-6 flex gap-4 items-start mb-10" data-testid="order-confirmation">
+          <CheckCircle2 className="w-6 h-6 text-[#012967] shrink-0" />
+          <div><p className="font-display text-2xl text-[#012967]">Thank you — your order is confirmed</p><p className="text-sm text-[#5A524C] mt-1">We'll prepare your perfumes and update the status here once they ship.</p></div>
         </div>
       )}
       {canRetry && (
         <div className="rounded-[24px] bg-[#FBE4E2]/60 border border-[#F2DDD9] p-6 flex flex-col sm:flex-row gap-4 sm:items-center justify-between mb-10" data-testid="payment-pending-banner">
           <p className="text-sm text-[#5A3330]">{o.payment_status === "failed" ? "Your payment didn't go through." : "This order is waiting for payment."} No money has been taken for this order.</p>
-          <button data-testid="retry-payment-btn" disabled={busy} onClick={retry} className="inline-flex items-center gap-2 rounded-full bg-[#244235] text-white px-5 py-3 text-sm disabled:opacity-50">
+          <button data-testid="retry-payment-btn" disabled={busy} onClick={retry} className="inline-flex items-center gap-2 rounded-full bg-[#012967] text-white px-5 py-3 text-sm disabled:opacity-50">
             <RefreshCw className="w-4 h-4" /> {busy ? "Opening…" : `Retry payment ${inr(o.total)}`}
           </button>
         </div>
       )}
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div><p className="eyebrow">Order</p><h1 className="font-display text-5xl text-[#244235]" data-testid="order-number">{o.order_number}</h1><p className="text-sm text-[#6E645E] mt-1">Placed {fmtDate(o.created_at)}</p></div>
+        <div><p className="eyebrow">Order</p><h1 className="font-display text-5xl text-[#012967]" data-testid="order-number">{o.order_number}</h1><p className="text-sm text-[#6E645E] mt-1">Placed {fmtDate(o.created_at)}</p></div>
         <StatusPill status={o.status} testid="order-status" />
       </div>
       {stepIdx >= 0 && (
         <div className="mt-8 grid grid-cols-3 gap-2" data-testid="order-progress">
           {STEPS.map((s, i) => (
-            <div key={s}><div className={`h-1.5 rounded-full ${i <= stepIdx ? "bg-[#244235]" : "bg-[#E8E0D6]"}`} /><p className="text-xs mt-2 capitalize text-[#6E645E]">{s}</p></div>
+            <div key={s}><div className={`h-1.5 rounded-full ${i <= stepIdx ? "bg-[#012967]" : "bg-[#E8E0D6]"}`} /><p className="text-xs mt-2 capitalize text-[#6E645E]">{s}</p></div>
           ))}
         </div>
       )}

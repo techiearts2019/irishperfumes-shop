@@ -33,7 +33,7 @@ const OfferForm = ({ offer, call, products, onClose, onSaved }) => {
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-lg bg-[#FAF8F5] max-h-[90vh] overflow-y-auto" data-testid="offer-form" data-lenis-prevent>
-        <DialogTitle className="font-display text-3xl font-normal text-[#244235]">{offer.id ? "Edit offer" : "New offer"}</DialogTitle>
+        <DialogTitle className="font-display text-3xl font-normal text-[#012967]">{offer.id ? "Edit offer" : "New offer"}</DialogTitle>
         <Field label="Title"><input data-testid="of-title" className={inputCls} value={f.title} onChange={(e) => set("title", e.target.value)} /></Field>
         <Field label="Short text"><input data-testid="of-text" className={inputCls} value={f.text} onChange={(e) => set("text", e.target.value)} /></Field>
         <div className="flex gap-3 items-center">

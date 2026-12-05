@@ -56,7 +56,7 @@ function App() {
               <Route path="/orders/:id" element={<Private><OrderDetail /></Private>} />
               <Route path="/sign-in/*" element={<SignInPage />} />
               <Route path="/sign-up/*" element={<SignUpPage />} />
-              <Route path="*" element={<div className="py-32 text-center font-display text-4xl text-[#244235]">Page not found</div>} />
+              <Route path="*" element={<div className="py-32 text-center font-display text-4xl text-[#012967]">Page not found</div>} />
             </Route>
             <Route path="/admin/*" element={<Private><AdminApp /></Private>} />
           </Routes>

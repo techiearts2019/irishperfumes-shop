@@ -34,14 +34,14 @@ const ReviewForm = ({ slug, onSaved }) => {
   };
   return (
     <div className="rounded-[24px] bg-white border border-[#E8E0D6] p-6" data-testid="review-form">
-      <p className="font-display text-2xl text-[#244235]">{state.review ? "Edit your review" : "Write a review"}</p>
+      <p className="font-display text-2xl text-[#012967]">{state.review ? "Edit your review" : "Write a review"}</p>
       <div className="mt-3"><StarInput value={rating} onChange={setRating} /></div>
       <textarea data-testid="review-text" rows={3} maxLength={500} value={text} onChange={(e) => setText(e.target.value)}
         placeholder="How does it wear? What do you love about it?"
-        className="mt-4 w-full rounded-xl border border-[#E8E0D6] bg-[#FAF8F5] px-4 py-3 text-sm outline-none focus:border-[#244235]" />
+        className="mt-4 w-full rounded-xl border border-[#E8E0D6] bg-[#FAF8F5] px-4 py-3 text-sm outline-none focus:border-[#012967]" />
       <div className="flex items-center justify-between mt-3">
         <span className="text-xs text-[#6E645E]">{text.length}/500</span>
-        <button data-testid="review-submit" disabled={busy} onClick={submit} className="rounded-full bg-[#244235] text-white px-6 py-2.5 text-sm disabled:opacity-50">{busy ? "Saving…" : state.review ? "Update review" : "Post review"}</button>
+        <button data-testid="review-submit" disabled={busy} onClick={submit} className="rounded-full bg-[#012967] text-white px-6 py-2.5 text-sm disabled:opacity-50">{busy ? "Saving…" : state.review ? "Update review" : "Post review"}</button>
       </div>
     </div>
   );
@@ -59,10 +59,10 @@ export const Reviews = ({ slug }) => {
   return (
     <section className="mt-24 grid lg:grid-cols-12 gap-10" data-testid="reviews-section" id="reviews">
       <div className="lg:col-span-4">
-        <h2 className="font-display text-4xl text-[#244235]">Reviews</h2>
+        <h2 className="font-display text-4xl text-[#012967]">Reviews</h2>
         {count > 0 ? (
           <div className="mt-5">
-            <div className="flex items-center gap-3"><span className="font-display text-5xl text-[#244235]" data-testid="reviews-average">{data.average}</span><div><Stars value={data.average} /><p className="text-xs text-[#6E645E] mt-1" data-testid="reviews-count">{count} review{count > 1 ? "s" : ""}</p></div></div>
+            <div className="flex items-center gap-3"><span className="font-display text-5xl text-[#012967]" data-testid="reviews-average">{data.average}</span><div><Stars value={data.average} /><p className="text-xs text-[#6E645E] mt-1" data-testid="reviews-count">{count} review{count > 1 ? "s" : ""}</p></div></div>
             <div className="mt-5 space-y-1.5">
               {[5, 4, 3, 2, 1].map((s) => {
                 const n = data.distribution?.[s] ?? 0;
@@ -79,7 +79,7 @@ export const Reviews = ({ slug }) => {
         ) : <p className="mt-4 text-sm text-[#6E645E]" data-testid="reviews-empty">No reviews yet.</p>}
         <div className="mt-8">
           <Show when="signed-in"><ReviewForm slug={slug} onSaved={load} /></Show>
-          <Show when="signed-out"><p className="text-sm text-[#6E645E]">Bought this perfume? <Link to={`/sign-in?next=/product/${slug}`} className="underline text-[#244235]" data-testid="review-signin-link">Sign in</Link> to leave a review.</p></Show>
+          <Show when="signed-out"><p className="text-sm text-[#6E645E]">Bought this perfume? <Link to={`/sign-in?next=/product/${slug}`} className="underline text-[#012967]" data-testid="review-signin-link">Sign in</Link> to leave a review.</p></Show>
         </div>
       </div>
       <div className="lg:col-span-8 space-y-4">

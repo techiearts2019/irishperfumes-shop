@@ -12,7 +12,7 @@ body {
     -moz-osx-font-smoothing: grayscale;
 }
 
-::selection { background: #F2DDD9; color: #244235; }
+::selection { background: #F2DDD9; color: #012967; }
 
 .font-display { font-family: "Cormorant Garamond", Georgia, serif; }
 
@@ -52,19 +52,19 @@ html.lenis, html.lenis body { height: auto; }
         --card-foreground: 30 9% 16%;
         --popover: 0 0% 100%;
         --popover-foreground: 30 9% 16%;
-        --primary: 153 29% 20%;
+        --primary: 216 98% 20%;
         --primary-foreground: 36 33% 97%;
         --secondary: 36 41% 93%;
-        --secondary-foreground: 153 29% 20%;
+        --secondary-foreground: 216 98% 20%;
         --muted: 36 41% 93%;
         --muted-foreground: 24 8% 40%;
         --accent: 8 52% 90%;
-        --accent-foreground: 153 29% 20%;
+        --accent-foreground: 216 98% 20%;
         --destructive: 0 65% 45%;
         --destructive-foreground: 0 0% 98%;
         --border: 30 20% 88%;
         --input: 30 20% 85%;
-        --ring: 153 29% 20%;
+        --ring: 216 98% 20%;
         --radius: 0.85rem;
     }
 }

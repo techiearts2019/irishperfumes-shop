@@ -25,7 +25,7 @@ const CouponForm = ({ coupon, call, onClose, onSaved }) => {
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-lg bg-[#FAF8F5]" data-testid="coupon-form">
-        <DialogTitle className="font-display text-3xl font-normal text-[#244235]">{coupon.id ? "Edit coupon" : "New coupon"}</DialogTitle>
+        <DialogTitle className="font-display text-3xl font-normal text-[#012967]">{coupon.id ? "Edit coupon" : "New coupon"}</DialogTitle>
         <div className="grid grid-cols-2 gap-4">
           <Field label="Code" className="col-span-2"><input data-testid="cf-code" className={`${inputCls} uppercase`} value={f.code} onChange={(e) => set("code", e.target.value.toUpperCase())} /></Field>
           <Field label="Type"><select data-testid="cf-type" className={inputCls} value={f.type} onChange={(e) => set("type", e.target.value)}><option value="percent">% off</option><option value="flat">Flat ₹ off</option></select></Field>
@@ -60,7 +60,7 @@ export default function Coupons() {
         {items.map((c) => (
           <div key={c.id} className="flex flex-wrap items-center gap-4 p-4" data-testid={`coupon-row-${c.code}`}>
             <div className="flex-1 min-w-[180px]">
-              <p className="font-mono font-semibold tracking-wider text-[#244235]">{c.code}</p>
+              <p className="font-mono font-semibold tracking-wider text-[#012967]">{c.code}</p>
               <p className="text-xs text-[#6E645E] mt-0.5">
                 {c.type === "percent" ? `${c.value}% off` : `${inr(c.value)} off`}
                 {c.min_order ? ` · min ${inr(c.min_order)}` : ""}{c.expires_at ? ` · expires ${fmtDay(c.expires_at)}` : ""}

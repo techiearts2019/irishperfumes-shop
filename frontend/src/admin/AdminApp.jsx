@@ -31,7 +31,7 @@ export default function AdminApp() {
   if (role !== "admin") {
     return (
       <div className="min-h-screen grid place-items-center bg-[#FAF8F5] px-4 text-center" data-testid="admin-denied">
-        <div><p className="font-display text-4xl text-[#244235]">Admins only</p><p className="text-sm text-[#6E645E] mt-2">This area is for the store admin.</p><Link to="/" className="underline mt-6 inline-block">Back to store</Link></div>
+        <div><p className="font-display text-4xl text-[#012967]">Admins only</p><p className="text-sm text-[#6E645E] mt-2">This area is for the store admin.</p><Link to="/" className="underline mt-6 inline-block">Back to store</Link></div>
       </div>
     );
   }
@@ -39,13 +39,13 @@ export default function AdminApp() {
     <div className="min-h-screen bg-[#FAF8F5] lg:flex" data-testid="admin-panel">
       <aside className="lg:w-60 lg:min-h-screen bg-white border-b lg:border-b-0 lg:border-r border-[#E8E0D6] lg:sticky lg:top-0 lg:h-screen">
         <div className="flex items-center justify-between px-5 h-16">
-          <Link to="/admin" className="flex items-center gap-2"><Logo className="h-8" /><span className="text-[10px] uppercase tracking-widest bg-[#E8EFEA] text-[#244235] rounded-full px-2 py-0.5">Admin</span></Link>
+          <Link to="/admin" className="flex items-center gap-2"><Logo className="h-8" /><span className="text-[10px] uppercase tracking-widest bg-[#E6ECF7] text-[#012967] rounded-full px-2 py-0.5">Admin</span></Link>
           <div className="lg:hidden"><UserButton /></div>
         </div>
         <nav className="flex lg:flex-col gap-1 px-3 pb-3 overflow-x-auto">
           {NAV.map(([to, label, Icon]) => (
             <NavLink key={label} end={to === ""} to={`/admin/${to}`} data-testid={`admin-nav-${label.toLowerCase()}`}
-              className={({ isActive }) => `flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm whitespace-nowrap transition-colors ${isActive ? "bg-[#E8EFEA] text-[#244235] font-medium" : "text-[#5A524C] hover:bg-[#F5EFE6]"}`}>
+              className={({ isActive }) => `flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm whitespace-nowrap transition-colors ${isActive ? "bg-[#E6ECF7] text-[#012967] font-medium" : "text-[#5A524C] hover:bg-[#F5EFE6]"}`}>
               <Icon className="w-4 h-4" /> {label}
             </NavLink>
           ))}

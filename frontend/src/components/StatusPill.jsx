@@ -1,8 +1,8 @@
 import { ORDER_STATUS, PAY_STATUS } from "@/lib/api";
 
 const STYLES = {
-  paid: "bg-[#E8EFEA] text-[#244235]",
-  delivered: "bg-[#E8EFEA] text-[#244235]",
+  paid: "bg-[#E6ECF7] text-[#012967]",
+  delivered: "bg-[#E6ECF7] text-[#012967]",
   shipped: "bg-[#F5EFE6] text-[#7A5A1E]",
   pending_payment: "bg-[#F5EFE6] text-[#6E645E]",
   pending: "bg-[#F5EFE6] text-[#6E645E]",

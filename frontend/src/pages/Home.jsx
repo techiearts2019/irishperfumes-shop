@@ -13,9 +13,9 @@ const SectionHead = ({ eyebrow, title, to, link }) => (
   <div className="flex items-end justify-between gap-6 mb-10">
     <div>
       <p className="eyebrow mb-3">{eyebrow}</p>
-      <h2 className="font-display text-4xl sm:text-5xl text-[#244235]">{title}</h2>
+      <h2 className="font-display text-4xl sm:text-5xl text-[#012967]">{title}</h2>
     </div>
-    {to && <Link to={to} className="text-sm text-[#244235] underline underline-offset-4 decoration-[#B86B77]/50 whitespace-nowrap">{link}</Link>}
+    {to && <Link to={to} className="text-sm text-[#012967] underline underline-offset-4 decoration-[#B86B77]/50 whitespace-nowrap">{link}</Link>}
   </div>
 );
 

@@ -69,7 +69,7 @@ export default function OrdersAdmin() {
       </Card>
       <Dialog open={!!view} onOpenChange={(o) => !o && setView(null)}>
         <DialogContent className="max-w-lg bg-[#FAF8F5] max-h-[90vh] overflow-y-auto" data-testid="order-view" data-lenis-prevent>
-          <DialogTitle className="font-display text-3xl font-normal text-[#244235]">{view?.order_number}</DialogTitle>
+          <DialogTitle className="font-display text-3xl font-normal text-[#012967]">{view?.order_number}</DialogTitle>
           {view && <OrderView o={view} />}
         </DialogContent>
       </Dialog>

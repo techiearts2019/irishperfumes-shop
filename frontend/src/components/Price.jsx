@@ -5,7 +5,7 @@ export const Price = ({ final, original, size = "md", testid }) => {
   const big = size === "lg";
   return (
     <span className="inline-flex items-baseline flex-wrap gap-x-2 gap-y-1" data-testid={testid}>
-      <span className={`${big ? "text-2xl" : "text-base"} font-medium text-[#244235]`}>{inr(final)}</span>
+      <span className={`${big ? "text-2xl" : "text-base"} font-medium text-[#012967]`}>{inr(final)}</span>
       {off > 0 && (
         <>
           <span className={`${big ? "text-base" : "text-sm"} text-[#6E645E] line-through`}>{inr(original)}</span>

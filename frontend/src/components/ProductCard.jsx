@@ -33,14 +33,14 @@ export const ProductCard = ({ p, index = 0 }) => {
           <HeartButton product={p} className="absolute top-4 right-4 w-10 h-10 bg-[#FAF8F5]/90 backdrop-blur hover:bg-white" />
           {size && (
             <button data-testid={`quick-add-${p.slug}`} onClick={quickAdd} aria-label="Quick add"
-              className="absolute bottom-4 right-4 w-11 h-11 rounded-full bg-[#FAF8F5] text-[#244235] grid place-items-center shadow-[0_10px_30px_-10px_rgba(36,66,53,0.4)] transition-transform duration-300 hover:-translate-y-0.5 hover:bg-[#244235] hover:text-white">
+              className="absolute bottom-4 right-4 w-11 h-11 rounded-full bg-[#FAF8F5] text-[#012967] grid place-items-center shadow-[0_10px_30px_-10px_rgba(1,41,103,0.4)] transition-transform duration-300 hover:-translate-y-0.5 hover:bg-[#012967] hover:text-white">
               <Plus className="w-5 h-5" />
             </button>
           )}
         </div>
         <div className="pt-4 px-1">
           <p className="eyebrow !text-[10px]">{p.category} · {p.family}</p>
-          <h3 className="font-display text-2xl text-[#2C2825] mt-1 group-hover:text-[#244235] transition-colors">{p.name}</h3>
+          <h3 className="font-display text-2xl text-[#2C2825] mt-1 group-hover:text-[#012967] transition-colors">{p.name}</h3>
           <div className="mt-1.5 text-sm"><span className="text-[#6E645E] mr-1.5">from</span><Price final={p.min_final} original={p.min_price} /></div>
           {p.rating_count > 0 && (
             <div className="mt-1.5 flex items-center gap-1.5 text-xs text-[#6E645E]" data-testid={`card-rating-${p.slug}`}><Stars value={p.rating_avg} size="w-3.5 h-3.5" /> {p.rating_avg} ({p.rating_count})</div>

@@ -42,7 +42,7 @@ export default function Discounts() {
               const c = s.category_discounts?.[value] || {};
               return (
                 <div key={value} className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
-                  <p className="font-display text-2xl text-[#244235] col-span-2 sm:col-span-1">{label}</p>
+                  <p className="font-display text-2xl text-[#012967] col-span-2 sm:col-span-1">{label}</p>
                   <Field label="% off"><input data-testid={`cat-disc-${value}`} type="number" min={0} max={90} className={inputCls} value={c.percent ?? 0} onChange={(e) => setCat(value, "percent", e.target.value)} /></Field>
                   <Field label="Starts"><input type="date" className={inputCls} value={c.start || ""} onChange={(e) => setCat(value, "start", e.target.value)} /></Field>
                   <Field label="Ends"><input type="date" className={inputCls} value={c.end || ""} onChange={(e) => setCat(value, "end", e.target.value)} /></Field>

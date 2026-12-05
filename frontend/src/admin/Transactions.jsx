@@ -83,7 +83,7 @@ export default function Transactions() {
       </Card>
       <Sheet open={!!detail} onOpenChange={(o) => !o && setDetail(null)}>
         <SheetContent side="right" className="bg-[#FAF8F5] w-full sm:max-w-lg overflow-y-auto" data-testid="txn-detail" data-lenis-prevent>
-          <SheetTitle className="font-display text-3xl font-normal text-[#244235]">Payment {detail?.transaction?.order_number}</SheetTitle>
+          <SheetTitle className="font-display text-3xl font-normal text-[#012967]">Payment {detail?.transaction?.order_number}</SheetTitle>
           {detail && (
             <div className="mt-6 space-y-8">
               <dl>
@@ -97,7 +97,7 @@ export default function Transactions() {
                 <D k="Shopper" v={`${detail.transaction.name} · ${detail.transaction.email}`} />
                 {detail.transaction.failure_reason && <D k="Failure reason" v={detail.transaction.failure_reason} />}
               </dl>
-              {detail.order && <div><p className="font-display text-2xl text-[#244235] mb-3">Linked order</p><OrderView o={detail.order} /></div>}
+              {detail.order && <div><p className="font-display text-2xl text-[#012967] mb-3">Linked order</p><OrderView o={detail.order} /></div>}
             </div>
           )}
         </SheetContent>

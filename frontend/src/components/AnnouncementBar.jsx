@@ -10,7 +10,7 @@ export const AnnouncementBar = () => {
   }, []);
   if (!text) return null;
   return (
-    <div data-testid="announcement-bar" className="bg-[#244235] text-[#F5EFE6] text-[11px] sm:text-xs tracking-[0.16em] uppercase text-center py-2.5 px-4 flex items-center justify-center gap-2">
+    <div data-testid="announcement-bar" className="bg-[#012967] text-[#F5EFE6] text-[11px] sm:text-xs tracking-[0.16em] uppercase text-center py-2.5 px-4 flex items-center justify-center gap-2">
       <Sparkles className="w-3.5 h-3.5 text-[#E5C77A] shrink-0" />
       <span>{text}</span>
     </div>

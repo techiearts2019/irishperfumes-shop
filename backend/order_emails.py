@@ -11,7 +11,7 @@ except ModuleNotFoundError:
     from emailer import EMAIL_FROM_NAME, send_email
 
 logger = logging.getLogger(__name__)
-INK, CREAM, MUTED, ROSE = "#244235", "#FAF8F5", "#6E645E", "#9A4F5B"
+INK, CREAM, MUTED, ROSE = "#012967", "#FAF8F5", "#6E645E", "#9A4F5B"
 
 STATUS_COPY = {
     "shipped": ("Your order is on its way", "Good news — your perfumes have shipped and are on their way to you."),

@@ -59,7 +59,7 @@ export const ProductForm = ({ product, call, onClose, onSaved }) => {
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-[#FAF8F5]" data-testid="product-form" data-lenis-prevent>
-        <DialogTitle className="font-display text-3xl font-normal text-[#244235]">{product.id ? "Edit perfume" : "Add perfume"}</DialogTitle>
+        <DialogTitle className="font-display text-3xl font-normal text-[#012967]">{product.id ? "Edit perfume" : "Add perfume"}</DialogTitle>
         <div className="grid sm:grid-cols-2 gap-4">
           <Field label="Name" className="sm:col-span-2"><input data-testid="pf-name" className={inputCls} value={f.name} onChange={(e) => set("name", e.target.value)} /></Field>
           <Field label="Category"><select data-testid="pf-category" className={inputCls} value={f.category} onChange={(e) => set("category", e.target.value)}>{CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}</select></Field>
@@ -82,7 +82,7 @@ export const ProductForm = ({ product, call, onClose, onSaved }) => {
               </div>
             ))}
           </div>
-          <button data-testid="pf-add-size" className="text-sm mt-2 inline-flex items-center gap-1 text-[#244235]" onClick={() => set("sizes", [...f.sizes, { ml: "", price: "", sale_price: "", stock: 0 }])}><Plus className="w-4 h-4" /> Add size</button>
+          <button data-testid="pf-add-size" className="text-sm mt-2 inline-flex items-center gap-1 text-[#012967]" onClick={() => set("sizes", [...f.sizes, { ml: "", price: "", sale_price: "", stock: 0 }])}><Plus className="w-4 h-4" /> Add size</button>
         </div>
         <div>
           <p className="eyebrow mb-2">Photos</p>

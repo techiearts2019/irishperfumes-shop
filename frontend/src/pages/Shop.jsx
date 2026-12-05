@@ -12,7 +12,7 @@ const MAX = 6000;
 
 const Chip = ({ active, onClick, children, testid }) => (
   <button data-testid={testid} onClick={onClick}
-    className={`rounded-full px-4 py-2 text-sm border transition-colors capitalize ${active ? "bg-[#244235] text-white border-[#244235]" : "bg-white border-[#E8E0D6] text-[#2C2825] hover:border-[#244235]"}`}>
+    className={`rounded-full px-4 py-2 text-sm border transition-colors capitalize ${active ? "bg-[#012967] text-white border-[#012967]" : "bg-white border-[#E8E0D6] text-[#2C2825] hover:border-[#012967]"}`}>
     {children}
   </button>
 );
@@ -90,7 +90,7 @@ export default function Shop() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-10 sm:pt-16" data-testid="shop-page">
       <p className="eyebrow mb-3">Shop</p>
-      <h1 className="font-display text-5xl sm:text-6xl text-[#244235]">{title || "All perfumes"}</h1>
+      <h1 className="font-display text-5xl sm:text-6xl text-[#012967]">{title || "All perfumes"}</h1>
       {params.get("q") && (
         <p className="mt-4 text-sm text-[#6E645E] flex items-center gap-2" data-testid="search-summary">
           Results for “{params.get("q")}” <button onClick={() => setParam("q", "")} aria-label="Clear search"><X className="w-4 h-4" /></button>
@@ -116,7 +116,7 @@ export default function Shop() {
         <div className="lg:col-span-9">
           {!loading && !items.length ? (
             <div className="text-center py-24" data-testid="shop-empty">
-              <p className="font-display text-3xl text-[#244235]">No perfumes match</p>
+              <p className="font-display text-3xl text-[#012967]">No perfumes match</p>
               <p className="text-sm text-[#6E645E] mt-2">Try removing a filter or searching another note.</p>
             </div>
           ) : (
@@ -128,9 +128,9 @@ export default function Shop() {
       </div>
       <Sheet open={mobile} onOpenChange={setMobile}>
         <SheetContent side="bottom" className="bg-[#FAF8F5] rounded-t-[28px] max-h-[85vh] overflow-y-auto" data-lenis-prevent>
-          <SheetTitle className="font-display text-3xl font-normal text-[#244235] mb-6">Filters</SheetTitle>
+          <SheetTitle className="font-display text-3xl font-normal text-[#012967] mb-6">Filters</SheetTitle>
           <Filters {...filterProps} />
-          <button data-testid="mobile-filters-apply" onClick={() => setMobile(false)} className="mt-8 w-full rounded-full bg-[#244235] text-white py-3.5 text-sm">Show {items.length} perfumes</button>
+          <button data-testid="mobile-filters-apply" onClick={() => setMobile(false)} className="mt-8 w-full rounded-full bg-[#012967] text-white py-3.5 text-sm">Show {items.length} perfumes</button>
         </SheetContent>
       </Sheet>
     </div>

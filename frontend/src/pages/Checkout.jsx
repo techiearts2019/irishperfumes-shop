@@ -69,15 +69,15 @@ export default function Checkout() {
   if (!items.length) {
     return (
       <div className="max-w-xl mx-auto px-4 py-32 text-center" data-testid="checkout-empty">
-        <p className="font-display text-4xl text-[#244235]">Your bag is empty</p>
-        <Link to="/shop" className="inline-block mt-6 rounded-full bg-[#244235] text-white px-6 py-3 text-sm">Explore perfumes</Link>
+        <p className="font-display text-4xl text-[#012967]">Your bag is empty</p>
+        <Link to="/shop" className="inline-block mt-6 rounded-full bg-[#012967] text-white px-6 py-3 text-sm">Explore perfumes</Link>
       </div>
     );
   }
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-8 pt-10 sm:pt-16" data-testid="checkout-page">
-      <h1 className="font-display text-5xl text-[#244235]">Checkout</h1>
+      <h1 className="font-display text-5xl text-[#012967]">Checkout</h1>
       <div className="grid lg:grid-cols-12 gap-10 mt-10">
         <section className="lg:col-span-7">
           <p className="eyebrow mb-5">Shipping address</p>
@@ -87,7 +87,7 @@ export default function Checkout() {
                 <span className="text-xs text-[#6E645E]">{label}</span>
                 <input data-testid={`address-${k}`} value={addr[k] || ""} inputMode={["phone", "pincode"].includes(k) ? "numeric" : undefined}
                   onChange={(e) => setAddr({ ...addr, [k]: e.target.value })}
-                  className="mt-1.5 w-full rounded-xl border border-[#E8E0D6] bg-white px-4 py-3 text-sm outline-none focus:border-[#244235]" />
+                  className="mt-1.5 w-full rounded-xl border border-[#E8E0D6] bg-white px-4 py-3 text-sm outline-none focus:border-[#012967]" />
               </label>
             ))}
           </div>
@@ -109,7 +109,7 @@ export default function Checkout() {
             {quote && <CouponBox coupon={coupon} setCoupon={setCoupon} error={quote.coupon_error} applied={quote.coupon_code} />}
             {quote && <Totals q={quote} />}
             <button data-testid="pay-now-btn" disabled={busy || !quote?.lines?.length} onClick={pay}
-              className="w-full rounded-full bg-[#244235] text-white py-4 text-sm tracking-wide inline-flex items-center justify-center gap-2 hover:bg-[#1b3328] transition-colors disabled:opacity-50">
+              className="w-full rounded-full bg-[#012967] text-white py-4 text-sm tracking-wide inline-flex items-center justify-center gap-2 hover:bg-[#001A45] transition-colors disabled:opacity-50">
               <Lock className="w-4 h-4" /> {busy ? "Opening payment…" : `Pay ${quote ? inr(quote.total) : ""}`}
             </button>
             <p className="text-xs text-[#6E645E] flex items-center gap-2 justify-center"><ShieldCheck className="w-4 h-4" /> Secured by Razorpay · Cards, UPI, net banking, wallets</p>

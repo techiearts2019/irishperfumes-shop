@@ -23,7 +23,7 @@ export async function payWithRazorpay(p, getToken) {
       description: `Order ${p.order_number}`,
       order_id: p.razorpay_order_id,
       prefill: { name: p.name, email: p.email, contact: p.contact },
-      theme: { color: "#244235" },
+      theme: { color: "#012967" },
       handler: async (resp) => {
         try {
           await authed(getToken, "post", "/checkout/verify", { order_id: p.order_id, ...resp });

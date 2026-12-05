@@ -41,7 +41,7 @@ const SearchBox = ({ onDone, testid }) => {
     <form onSubmit={submit} className="relative w-full">
       <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6E645E]" />
       <input data-testid={testid} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search perfume or note…"
-        className="w-full rounded-full bg-white/80 border border-[#E8E0D6] pl-10 pr-4 py-2.5 text-sm outline-none focus:border-[#244235] transition-colors" />
+        className="w-full rounded-full bg-white/80 border border-[#E8E0D6] pl-10 pr-4 py-2.5 text-sm outline-none focus:border-[#012967] transition-colors" />
     </form>
   );
 };
@@ -55,7 +55,7 @@ export const Navbar = () => {
     <header className="sticky top-0 z-40 backdrop-blur-xl bg-[#FAF8F5]/85 border-b border-[#2C2825]/[0.06]">
       <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 sm:h-20 flex items-center gap-4">
         <button data-testid="mobile-menu-btn" className="lg:hidden p-2 -ml-2" onClick={() => setMenu(true)} aria-label="Menu">
-          <Menu className="w-5 h-5 text-[#244235]" />
+          <Menu className="w-5 h-5 text-[#012967]" />
         </button>
         <Link to="/" data-testid="nav-logo"><Logo /></Link>
         <nav className="hidden lg:flex items-center gap-7 ml-10">
@@ -67,23 +67,23 @@ export const Navbar = () => {
         <div className="hidden md:block flex-1 max-w-xs ml-auto"><SearchBox testid="nav-search-input" /></div>
         <div className="flex items-center gap-1 sm:gap-2 ml-auto md:ml-2">
           {isAdmin && (
-            <Link to="/admin" data-testid="nav-admin-link" className="hidden sm:flex items-center gap-1.5 text-xs uppercase tracking-widest px-3 py-2 rounded-full bg-[#E8EFEA] text-[#244235] hover:bg-[#dbe7df] transition-colors">
+            <Link to="/admin" data-testid="nav-admin-link" className="hidden sm:flex items-center gap-1.5 text-xs uppercase tracking-widest px-3 py-2 rounded-full bg-[#E6ECF7] text-[#012967] hover:bg-[#D6E0F2] transition-colors">
               <LayoutDashboard className="w-3.5 h-3.5" /> Admin
             </Link>
           )}
           <Link to="/wishlist" data-testid="nav-wishlist-link" className="relative p-2" aria-label="Wishlist">
-            <Heart className="w-5 h-5 text-[#244235]" />
-            {saved > 0 && <span data-testid="wishlist-count" className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#244235] text-white text-[10px] grid place-items-center">{saved}</span>}
+            <Heart className="w-5 h-5 text-[#012967]" />
+            {saved > 0 && <span data-testid="wishlist-count" className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#012967] text-white text-[10px] grid place-items-center">{saved}</span>}
           </Link>
           <Show when="signed-in">
-            <Link to="/orders" data-testid="nav-orders-link" className="p-2 hidden sm:block" aria-label="My orders"><Package className="w-5 h-5 text-[#244235]" /></Link>
+            <Link to="/orders" data-testid="nav-orders-link" className="p-2 hidden sm:block" aria-label="My orders"><Package className="w-5 h-5 text-[#012967]" /></Link>
             <UserButton />
           </Show>
           <Show when="signed-out">
-            <Link to="/sign-in" data-testid="nav-signin-link" className="p-2" aria-label="Sign in"><User className="w-5 h-5 text-[#244235]" /></Link>
+            <Link to="/sign-in" data-testid="nav-signin-link" className="p-2" aria-label="Sign in"><User className="w-5 h-5 text-[#012967]" /></Link>
           </Show>
           <button data-testid="nav-cart-btn" onClick={() => setOpen(true)} className="relative p-2" aria-label="Open bag">
-            <ShoppingBag className="w-5 h-5 text-[#244235]" />
+            <ShoppingBag className="w-5 h-5 text-[#012967]" />
             {count > 0 && (
               <span data-testid="cart-count" className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#B86B77] text-white text-[10px] grid place-items-center">{count}</span>
             )}
@@ -97,11 +97,11 @@ export const Navbar = () => {
           <SearchBox testid="mobile-search-input" onDone={() => setMenu(false)} />
           <nav className="mt-8 flex flex-col gap-5">
             {LINKS.map((l) => (
-              <Link key={l.label} to={l.to} onClick={() => setMenu(false)} className="font-display text-2xl text-[#244235]">{l.label}</Link>
+              <Link key={l.label} to={l.to} onClick={() => setMenu(false)} className="font-display text-2xl text-[#012967]">{l.label}</Link>
             ))}
             <Show when="signed-in">
-              <Link to="/wishlist" onClick={() => setMenu(false)} className="font-display text-2xl text-[#244235]">Wishlist</Link>
-              <Link to="/orders" onClick={() => setMenu(false)} className="font-display text-2xl text-[#244235]">My orders</Link>
+              <Link to="/wishlist" onClick={() => setMenu(false)} className="font-display text-2xl text-[#012967]">Wishlist</Link>
+              <Link to="/orders" onClick={() => setMenu(false)} className="font-display text-2xl text-[#012967]">My orders</Link>
             </Show>
             {isAdmin && <Link to="/admin" onClick={() => setMenu(false)} className="font-display text-2xl text-[#B86B77]">Admin panel</Link>}
           </nav>

@@ -21,11 +21,11 @@ export const Hero = () => {
   return (
     <section className="relative overflow-hidden grain" data-testid="hero-section">
       <div className="absolute -top-40 -right-40 w-[520px] h-[520px] rounded-full bg-[#F2DDD9]/60 blur-3xl" />
-      <div className="absolute bottom-0 -left-40 w-[420px] h-[420px] rounded-full bg-[#E8EFEA] blur-3xl" />
+      <div className="absolute bottom-0 -left-40 w-[420px] h-[420px] rounded-full bg-[#E6ECF7] blur-3xl" />
       <div className="relative max-w-7xl mx-auto px-4 sm:px-8 pt-12 sm:pt-20 pb-20 lg:pb-28 grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
         <div className="lg:col-span-6 order-2 lg:order-1">
           <p className="eyebrow mb-6">Perfumes for men, women & everyone</p>
-          <h1 className="font-display font-light text-5xl sm:text-6xl lg:text-7xl leading-[1.02] tracking-tight text-[#244235]">
+          <h1 className="font-display font-light text-5xl sm:text-6xl lg:text-7xl leading-[1.02] tracking-tight text-[#012967]">
             {LINES.map((l, i) => (
               <span key={l} className="block overflow-hidden pb-1">
                 <motion.span className="block" initial={{ y: "70%", opacity: 0 }} animate={{ y: 0, opacity: 1 }}
@@ -41,10 +41,10 @@ export const Hero = () => {
           </motion.p>
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.95, duration: 0.7 }}
             className="mt-10 flex flex-wrap gap-3">
-            <Link to="/shop" data-testid="hero-shop-btn" className="group inline-flex items-center gap-2 rounded-full bg-[#244235] text-[#FAF8F5] px-7 py-3.5 text-sm tracking-wide transition-transform hover:-translate-y-0.5">
+            <Link to="/shop" data-testid="hero-shop-btn" className="group inline-flex items-center gap-2 rounded-full bg-[#012967] text-[#FAF8F5] px-7 py-3.5 text-sm tracking-wide transition-transform hover:-translate-y-0.5">
               Discover the collection <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
             </Link>
-            <Link to="/offers" data-testid="hero-offers-btn" className="inline-flex items-center rounded-full border border-[#B86B77]/40 text-[#244235] px-7 py-3.5 text-sm hover:bg-[#F2DDD9]/60 transition-colors">
+            <Link to="/offers" data-testid="hero-offers-btn" className="inline-flex items-center rounded-full border border-[#B86B77]/40 text-[#012967] px-7 py-3.5 text-sm hover:bg-[#F2DDD9]/60 transition-colors">
               See offers
             </Link>
           </motion.div>
@@ -52,13 +52,13 @@ export const Hero = () => {
         <div className="lg:col-span-6 order-1 lg:order-2 flex justify-center" style={{ perspective: 1200 }}>
           <motion.div onMouseMove={onMove} onMouseLeave={reset} style={{ rotateX: rx, rotateY: ry, y: lift }}
             className="relative w-[78%] max-w-[440px] aspect-[3/4]" data-testid="hero-bottle">
-            <div className="absolute inset-0 rounded-t-[999px] rounded-b-[40px] overflow-hidden bg-[#F5EFE6] shadow-[0_40px_80px_-30px_rgba(36,66,53,0.35)]">
+            <div className="absolute inset-0 rounded-t-[999px] rounded-b-[40px] overflow-hidden bg-[#F5EFE6] shadow-[0_40px_80px_-30px_rgba(1,41,103,0.35)]">
               <img src="/images/hero.jpg" alt="Irish Perfumes bottle" className="w-full h-full object-cover scale-110" />
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(255,250,240,0.45),transparent_55%)]" />
             </div>
-            <div className="absolute -bottom-5 -left-6 sm:-left-10 bg-[#FAF8F5]/90 backdrop-blur-xl border border-[#2C2825]/[0.06] rounded-2xl px-5 py-4 shadow-[0_20px_40px_-15px_rgba(36,66,53,0.18)]">
+            <div className="absolute -bottom-5 -left-6 sm:-left-10 bg-[#FAF8F5]/90 backdrop-blur-xl border border-[#2C2825]/[0.06] rounded-2xl px-5 py-4 shadow-[0_20px_40px_-15px_rgba(1,41,103,0.18)]">
               <p className="eyebrow !text-[10px]">Signature</p>
-              <p className="font-display text-xl text-[#244235]">Emerald Mist</p>
+              <p className="font-display text-xl text-[#012967]">Emerald Mist</p>
             </div>
           </motion.div>
         </div>
