@@ -23,7 +23,7 @@ export default function Products() {
             </div>
             <div className="text-right text-sm hidden sm:block">
               <p>{inr(p.min_final)}</p>
-              {p.max_off > 0 && <p className="text-xs text-[#9A4F5B]">{p.max_off}% off</p>}
+              {p.max_off > 0 && <p className="text-xs text-[#012967]">{p.max_off}% off</p>}
             </div>
             <Btn variant="ghost" className="!px-3" data-testid={`edit-product-${p.slug}`} onClick={() => setEditing(p)}><Pencil className="w-4 h-4" /></Btn>
           </div>

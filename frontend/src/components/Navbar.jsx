@@ -61,7 +61,7 @@ export const Navbar = () => {
         <nav className="hidden lg:flex items-center gap-7 ml-10">
           {LINKS.map((l) => (
             <NavLink key={l.label} to={l.to} data-testid={`nav-${l.label.toLowerCase().replace(" ", "-")}`}
-              className="text-sm text-[#2C2825] hover:text-[#B86B77] transition-colors">{l.label}</NavLink>
+              className="text-sm text-[#2C2825] hover:text-[#6F7F96] transition-colors">{l.label}</NavLink>
           ))}
         </nav>
         <div className="hidden md:block flex-1 max-w-xs ml-auto"><SearchBox testid="nav-search-input" /></div>
@@ -85,7 +85,7 @@ export const Navbar = () => {
           <button data-testid="nav-cart-btn" onClick={() => setOpen(true)} className="relative p-2" aria-label="Open bag">
             <ShoppingBag className="w-5 h-5 text-[#012967]" />
             {count > 0 && (
-              <span data-testid="cart-count" className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#B86B77] text-white text-[10px] grid place-items-center">{count}</span>
+              <span data-testid="cart-count" className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#6F7F96] text-white text-[10px] grid place-items-center">{count}</span>
             )}
           </button>
         </div>
@@ -103,7 +103,7 @@ export const Navbar = () => {
               <Link to="/wishlist" onClick={() => setMenu(false)} className="font-display text-2xl text-[#012967]">Wishlist</Link>
               <Link to="/orders" onClick={() => setMenu(false)} className="font-display text-2xl text-[#012967]">My orders</Link>
             </Show>
-            {isAdmin && <Link to="/admin" onClick={() => setMenu(false)} className="font-display text-2xl text-[#B86B77]">Admin panel</Link>}
+            {isAdmin && <Link to="/admin" onClick={() => setMenu(false)} className="font-display text-2xl text-[#6F7F96]">Admin panel</Link>}
           </nav>
         </SheetContent>
       </Sheet>

@@ -94,7 +94,7 @@ export const ProductForm = ({ product, call, onClose, onSaved }) => {
                 {i === 0 && <span className="absolute bottom-1 left-1 text-[9px] bg-white/90 rounded px-1">Main</span>}
               </div>
             ))}
-            <label className="w-20 h-24 rounded-xl border border-dashed border-[#B86B77]/50 grid place-items-center cursor-pointer text-[#6E645E] text-xs text-center" data-testid="pf-upload">
+            <label className="w-20 h-24 rounded-xl border border-dashed border-[#6F7F96]/50 grid place-items-center cursor-pointer text-[#6E645E] text-xs text-center" data-testid="pf-upload">
               <span><Upload className="w-4 h-4 mx-auto mb-1" />{uploading ? "Uploading…" : "Upload"}</span>
               <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple className="hidden" onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
             </label>

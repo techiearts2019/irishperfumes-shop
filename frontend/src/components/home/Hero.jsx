@@ -20,7 +20,7 @@ export const Hero = () => {
 
   return (
     <section className="relative overflow-hidden grain" data-testid="hero-section">
-      <div className="absolute -top-40 -right-40 w-[520px] h-[520px] rounded-full bg-[#F2DDD9]/60 blur-3xl" />
+      <div className="absolute -top-40 -right-40 w-[520px] h-[520px] rounded-full bg-[#DCE3EC]/60 blur-3xl" />
       <div className="absolute bottom-0 -left-40 w-[420px] h-[420px] rounded-full bg-[#E6ECF7] blur-3xl" />
       <div className="relative max-w-7xl mx-auto px-4 sm:px-8 pt-12 sm:pt-20 pb-20 lg:pb-28 grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
         <div className="lg:col-span-6 order-2 lg:order-1">
@@ -30,7 +30,7 @@ export const Hero = () => {
               <span key={l} className="block overflow-hidden pb-1">
                 <motion.span className="block" initial={{ y: "70%", opacity: 0 }} animate={{ y: 0, opacity: 1 }}
                   transition={{ duration: 0.9, delay: 0.15 + i * 0.18, ease: [0.22, 1, 0.36, 1] }}>
-                  {i === 2 ? <em className="italic text-[#B86B77]">{l}</em> : l}
+                  {i === 2 ? <em className="italic text-[#6F7F96]">{l}</em> : l}
                 </motion.span>
               </span>
             ))}
@@ -44,7 +44,7 @@ export const Hero = () => {
             <Link to="/shop" data-testid="hero-shop-btn" className="group inline-flex items-center gap-2 rounded-full bg-[#012967] text-[#FAF8F5] px-7 py-3.5 text-sm tracking-wide transition-transform hover:-translate-y-0.5">
               Discover the collection <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
             </Link>
-            <Link to="/offers" data-testid="hero-offers-btn" className="inline-flex items-center rounded-full border border-[#B86B77]/40 text-[#012967] px-7 py-3.5 text-sm hover:bg-[#F2DDD9]/60 transition-colors">
+            <Link to="/offers" data-testid="hero-offers-btn" className="inline-flex items-center rounded-full border border-[#6F7F96]/40 text-[#012967] px-7 py-3.5 text-sm hover:bg-[#DCE3EC]/60 transition-colors">
               See offers
             </Link>
           </motion.div>

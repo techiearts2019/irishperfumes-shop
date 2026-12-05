@@ -34,7 +34,7 @@ export const HeartButton = ({ product, className = "", testid }) => {
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggle(product); }}
       className={`grid place-items-center rounded-full transition-colors ${className}`}>
       <motion.span key={on ? "on" : "off"} initial={{ scale: 0.7 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 400, damping: 15 }}>
-        <Heart className="w-5 h-5" color={on ? "#B86B77" : "#012967"} fill={on ? "#B86B77" : "transparent"} strokeWidth={1.6} />
+        <Heart className="w-5 h-5" color={on ? "#6F7F96" : "#012967"} fill={on ? "#6F7F96" : "transparent"} strokeWidth={1.6} />
       </motion.span>
     </button>
   );

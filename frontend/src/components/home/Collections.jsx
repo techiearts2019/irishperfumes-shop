@@ -15,7 +15,7 @@ export const Collections = () => (
         <p className="eyebrow mb-3">Collections</p>
         <h2 className="font-display text-4xl sm:text-5xl text-[#012967]">Find your signature</h2>
       </div>
-      <Link to="/shop" className="hidden sm:inline text-sm text-[#012967] underline underline-offset-4 decoration-[#B86B77]/50">View all</Link>
+      <Link to="/shop" className="hidden sm:inline text-sm text-[#012967] underline underline-offset-4 decoration-[#6F7F96]/50">View all</Link>
     </div>
     <div className="grid grid-cols-1 md:grid-cols-12 md:grid-rows-2 gap-5 lg:gap-6">
       {ITEMS.map((c, i) => (

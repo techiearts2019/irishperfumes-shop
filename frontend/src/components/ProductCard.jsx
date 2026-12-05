@@ -25,7 +25,7 @@ export const ProductCard = ({ p, index = 0 }) => {
             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(255,255,255,0.25),transparent_60%)]" />
           {p.max_off > 0 && (
-            <span className="absolute top-4 left-4 text-[11px] font-semibold tracking-wider uppercase bg-[#FAF8F5] text-[#9A4F5B] rounded-full px-3 py-1">{p.max_off}% off</span>
+            <span className="absolute top-4 left-4 text-[11px] font-semibold tracking-wider uppercase bg-[#FAF8F5] text-[#012967] rounded-full px-3 py-1">{p.max_off}% off</span>
           )}
           {!p.in_stock && (
             <span className="absolute top-4 left-4 text-[11px] font-semibold tracking-wider uppercase bg-[#2C2825] text-white rounded-full px-3 py-1">Sold out</span>

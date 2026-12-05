@@ -11,17 +11,17 @@ export const Footer = () => (
       <div>
         <p className="eyebrow mb-4">Shop</p>
         <ul className="space-y-2.5 text-sm">
-          <li><Link to="/shop?category=women" className="hover:text-[#B86B77]">Women</Link></li>
-          <li><Link to="/shop?category=men" className="hover:text-[#B86B77]">Men</Link></li>
-          <li><Link to="/shop?category=unisex" className="hover:text-[#B86B77]">Unisex</Link></li>
-          <li><Link to="/offers" className="hover:text-[#B86B77]">Offers</Link></li>
+          <li><Link to="/shop?category=women" className="hover:text-[#6F7F96]">Women</Link></li>
+          <li><Link to="/shop?category=men" className="hover:text-[#6F7F96]">Men</Link></li>
+          <li><Link to="/shop?category=unisex" className="hover:text-[#6F7F96]">Unisex</Link></li>
+          <li><Link to="/offers" className="hover:text-[#6F7F96]">Offers</Link></li>
         </ul>
       </div>
       <div>
         <p className="eyebrow mb-4">Help</p>
         <ul className="space-y-2.5 text-sm">
-          <li><Link to="/orders" className="hover:text-[#B86B77]">My orders</Link></li>
-          <li><a href="mailto:info@irishperfumes.com" className="hover:text-[#B86B77]">info@irishperfumes.com</a></li>
+          <li><Link to="/orders" className="hover:text-[#6F7F96]">My orders</Link></li>
+          <li><a href="mailto:info@irishperfumes.com" className="hover:text-[#6F7F96]">info@irishperfumes.com</a></li>
         </ul>
       </div>
       <div>

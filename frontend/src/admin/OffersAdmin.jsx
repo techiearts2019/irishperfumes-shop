@@ -38,7 +38,7 @@ const OfferForm = ({ offer, call, products, onClose, onSaved }) => {
         <Field label="Short text"><input data-testid="of-text" className={inputCls} value={f.text} onChange={(e) => set("text", e.target.value)} /></Field>
         <div className="flex gap-3 items-center">
           {f.image && <img src={imgSrc(f.image)} alt="" className="w-24 h-16 rounded-lg object-cover" />}
-          <label className="inline-flex items-center gap-2 text-sm border border-dashed border-[#B86B77]/50 rounded-full px-4 py-2 cursor-pointer" data-testid="of-upload">
+          <label className="inline-flex items-center gap-2 text-sm border border-dashed border-[#6F7F96]/50 rounded-full px-4 py-2 cursor-pointer" data-testid="of-upload">
             <Upload className="w-4 h-4" /> {uploading ? "Uploading…" : "Upload banner image"}
             <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => upload(e.target.files?.[0])} />
           </label>

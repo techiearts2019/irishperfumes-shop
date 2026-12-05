@@ -12,7 +12,7 @@ body {
     -moz-osx-font-smoothing: grayscale;
 }
 
-::selection { background: #F2DDD9; color: #012967; }
+::selection { background: #DCE3EC; color: #012967; }
 
 .font-display { font-family: "Cormorant Garamond", Georgia, serif; }
 
@@ -21,7 +21,7 @@ body {
     text-transform: uppercase;
     letter-spacing: 0.22em;
     font-weight: 600;
-    color: #8C6D62;
+    color: #5C6B82;
 }
 
 .grain::after {

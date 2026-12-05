@@ -77,7 +77,7 @@ export default function Product() {
           <p className="eyebrow">{p.category} · {p.family}</p>
           <div className="flex items-start justify-between gap-4 mt-3">
             <h1 className="font-display text-5xl sm:text-6xl text-[#012967] leading-none" data-testid="product-name">{p.name}</h1>
-            <HeartButton product={p} testid="product-wishlist-btn" className="w-12 h-12 shrink-0 border border-[#E8E0D6] bg-white hover:border-[#B86B77]" />
+            <HeartButton product={p} testid="product-wishlist-btn" className="w-12 h-12 shrink-0 border border-[#E8E0D6] bg-white hover:border-[#6F7F96]" />
           </div>
           {p.rating_count > 0 && (
             <a href="#reviews" className="mt-3 inline-flex items-center gap-2 text-sm text-[#6E645E]" data-testid="product-rating"><Stars value={p.rating_avg} /> {p.rating_avg} · {p.rating_count} review{p.rating_count > 1 ? "s" : ""}</a>

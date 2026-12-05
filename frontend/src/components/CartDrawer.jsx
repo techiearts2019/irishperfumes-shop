@@ -39,7 +39,7 @@ export const CouponBox = ({ coupon, setCoupon, error, applied }) => {
             className="w-full rounded-full border border-[#E8E0D6] bg-white pl-9 pr-3 py-2.5 text-sm outline-none focus:border-[#012967]" />
         </div>
         {applied ? (
-          <button data-testid="coupon-remove-btn" onClick={() => setCoupon("")} className="rounded-full px-4 text-sm border border-[#E8E0D6] hover:border-[#B86B77]">Remove</button>
+          <button data-testid="coupon-remove-btn" onClick={() => setCoupon("")} className="rounded-full px-4 text-sm border border-[#E8E0D6] hover:border-[#6F7F96]">Remove</button>
         ) : (
           <button data-testid="coupon-apply-btn" onClick={() => code.trim() && setCoupon(code.trim())} className="rounded-full px-5 text-sm bg-[#012967] text-white hover:bg-[#001A45] transition-colors">Apply</button>
         )}
@@ -53,8 +53,8 @@ export const CouponBox = ({ coupon, setCoupon, error, applied }) => {
 export const Totals = ({ q }) => (
   <dl className="space-y-2 text-sm" data-testid="order-totals">
     <div className="flex justify-between"><dt className="text-[#6E645E]">Subtotal</dt><dd>{inr(q.original_subtotal)}</dd></div>
-    {q.sale_savings > 0 && <div className="flex justify-between text-[#9A4F5B]"><dt>Sale savings</dt><dd>−{inr(q.sale_savings)}</dd></div>}
-    {q.coupon_discount > 0 && <div className="flex justify-between text-[#9A4F5B]"><dt>Coupon {q.coupon_code}</dt><dd>−{inr(q.coupon_discount)}</dd></div>}
+    {q.sale_savings > 0 && <div className="flex justify-between text-[#012967]"><dt>Sale savings</dt><dd>−{inr(q.sale_savings)}</dd></div>}
+    {q.coupon_discount > 0 && <div className="flex justify-between text-[#012967]"><dt>Coupon {q.coupon_code}</dt><dd>−{inr(q.coupon_discount)}</dd></div>}
     <div className="flex justify-between"><dt className="text-[#6E645E]">Shipping</dt><dd>{q.shipping ? inr(q.shipping) : "Free"}</dd></div>
     <div className="flex justify-between pt-3 border-t border-[#E8E0D6] text-base font-medium text-[#012967]"><dt>Total</dt><dd data-testid="order-total">{inr(q.total)}</dd></div>
     {q.total_savings > 0 && <p className="text-xs text-[#012967] text-right" data-testid="total-savings">You save {inr(q.total_savings)} · taxes included</p>}

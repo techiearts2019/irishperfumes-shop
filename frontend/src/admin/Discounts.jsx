@@ -61,7 +61,7 @@ export default function Discounts() {
             {onSale.map((p) => (
               <li key={p.id} className="flex justify-between py-2.5 text-sm">
                 <span>{p.name} <span className="text-xs text-[#6E645E] capitalize">· {p.category}</span></span>
-                <span>{inr(p.min_final)} <span className="line-through text-[#6E645E] ml-1">{inr(p.min_price)}</span> <span className="text-[#9A4F5B] ml-1">{p.max_off}% off</span></span>
+                <span>{inr(p.min_final)} <span className="line-through text-[#6E645E] ml-1">{inr(p.min_price)}</span> <span className="text-[#012967] ml-1">{p.max_off}% off</span></span>
               </li>
             ))}
           </ul>

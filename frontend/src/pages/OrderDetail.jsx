@@ -74,7 +74,7 @@ export default function OrderDetail() {
         </div>
       )}
       {canRetry && (
-        <div className="rounded-[24px] bg-[#FBE4E2]/60 border border-[#F2DDD9] p-6 flex flex-col sm:flex-row gap-4 sm:items-center justify-between mb-10" data-testid="payment-pending-banner">
+        <div className="rounded-[24px] bg-[#FBE4E2]/60 border border-[#E3E8EF] p-6 flex flex-col sm:flex-row gap-4 sm:items-center justify-between mb-10" data-testid="payment-pending-banner">
           <p className="text-sm text-[#5A3330]">{o.payment_status === "failed" ? "Your payment didn't go through." : "This order is waiting for payment."} No money has been taken for this order.</p>
           <button data-testid="retry-payment-btn" disabled={busy} onClick={retry} className="inline-flex items-center gap-2 rounded-full bg-[#012967] text-white px-5 py-3 text-sm disabled:opacity-50">
             <RefreshCw className="w-4 h-4" /> {busy ? "Opening…" : `Retry payment ${inr(o.total)}`}
