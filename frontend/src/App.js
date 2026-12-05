@@ -1,56 +1,70 @@
-import { useEffect } from "react";
-import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
-import { HOME } from "@/constants/testIds";
+import { BrowserRouter, Routes, Route, Navigate, Outlet } from "react-router-dom";
+import { Show } from "@clerk/react";
+import { Toaster } from "@/components/ui/sonner";
+import ClerkAuthProvider from "@/components/auth/ClerkAuthProvider";
+import { CartProvider } from "@/context/CartContext";
+import { WishlistProvider } from "@/context/WishlistContext";
+import Wishlist from "@/pages/Wishlist";
+import { AnnouncementBar } from "@/components/AnnouncementBar";
+import { Navbar } from "@/components/Navbar";
+import { Footer } from "@/components/Footer";
+import { CartDrawer } from "@/components/CartDrawer";
+import { SmoothScroll } from "@/components/SmoothScroll";
+import Home from "@/pages/Home";
+import Shop from "@/pages/Shop";
+import Product from "@/pages/Product";
+import Offers from "@/pages/Offers";
+import Checkout from "@/pages/Checkout";
+import Orders from "@/pages/Orders";
+import OrderDetail from "@/pages/OrderDetail";
+import { SignInPage, SignUpPage } from "@/pages/AuthPages";
+import AdminApp from "@/admin/AdminApp";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+const StoreLayout = () => (
+  <>
+    <SmoothScroll />
+    <AnnouncementBar />
+    <Navbar />
+    <main className="min-h-[60vh]"><Outlet /></main>
+    <Footer />
+    <CartDrawer />
+  </>
+);
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
-
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
-  return (
-    // The marker attribute below lets the platform probe detect the stock splash — remove it with this page
-    <div data-emergent-splash>
-      <header className="App-header">
-        <a
-          data-testid={HOME.emergentLink}
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
+const Private = ({ children, next }) => (
+  <>
+    <Show when="signed-in">{children}</Show>
+    <Show when="signed-out"><Navigate to={`/sign-in${next ? `?next=${next}` : ""}`} replace /></Show>
+  </>
+);
 
 function App() {
   return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </div>
+    <BrowserRouter>
+      <ClerkAuthProvider>
+        <CartProvider>
+          <WishlistProvider>
+          <Routes>
+            <Route element={<StoreLayout />}>
+              <Route path="/" element={<Home />} />
+              <Route path="/shop" element={<Shop />} />
+              <Route path="/product/:slug" element={<Product />} />
+              <Route path="/offers" element={<Offers />} />
+              <Route path="/checkout" element={<Private next="/checkout"><Checkout /></Private>} />
+              <Route path="/wishlist" element={<Private next="/wishlist"><Wishlist /></Private>} />
+              <Route path="/orders" element={<Private><Orders /></Private>} />
+              <Route path="/orders/:id" element={<Private><OrderDetail /></Private>} />
+              <Route path="/sign-in/*" element={<SignInPage />} />
+              <Route path="/sign-up/*" element={<SignUpPage />} />
+              <Route path="*" element={<div className="py-32 text-center font-display text-4xl text-[#244235]">Page not found</div>} />
+            </Route>
+            <Route path="/admin/*" element={<Private><AdminApp /></Private>} />
+          </Routes>
+          <Toaster position="top-center" richColors />
+          </WishlistProvider>
+        </CartProvider>
+      </ClerkAuthProvider>
+    </BrowserRouter>
   );
 }
 

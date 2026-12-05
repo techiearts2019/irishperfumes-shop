@@ -1,0 +1,39 @@
+# Irish Perfumes — PRD
+
+## Original problem statement
+"Build me an e-commerce platform for a Company named Irish Perfumes which deals in perfumes for men, women and unisex use razor pay payment gateway"
+(Approved plan added: offers/discounts/coupons, announcement bar, admin panel with photo upload, orders, transactions section with filters + CSV, payment details per order, retry failed payments, admin = info@irishperfumes.com, INR, ships in India.)
+
+## Architecture
+- Frontend: React (CRA) + Tailwind + shadcn, framer-motion, Lenis smooth scroll, @clerk/react. Cormorant Garamond + Plus Jakarta Sans; cream/blush/emerald palette.
+- Backend: FastAPI `server.py` (+ `clerk_auth.py`, `storage.py`, `seed.py`), MongoDB (uuid `id` fields, `_id` excluded).
+- Auth: Emergent-managed Clerk; roles in `users` collection (admin/member); ADMIN_EMAIL=info@irishperfumes.com granted on verified first sign-in.
+- Images: Emergent Object Storage via `/api/admin/upload`, served publicly by `/api/images/{path}`; sample images in `frontend/public/images`.
+- Payments: Razorpay Orders API via httpx (RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET). Signature verified server-side, payment fetched for method details; webhook `/api/razorpay/webhook` handles payment.captured/authorized, order.paid, payment.failed.
+- Pricing: server-side `price_product` (bigger of product % / category %, or per-size sale price within sale dates); `build_quote` handles stock, coupons (percent/flat, min order, expiry, usage limit, once-per-user, not-on-sale), flat shipping with free threshold.
+
+## User personas
+- Shoppers (mostly mobile) buying perfume for themselves or as gifts.
+- Store admin (info@irishperfumes.com) managing catalogue, offers and orders.
+
+## Core requirements (static)
+Storefront (home, shop filters/search/sort, product page with sizes + notes, offers page), cart drawer (guest localStorage → account on sign-in), sign-in to checkout, Razorpay payment with server verification, My Orders with payment details + retry, admin (dashboard, products + photos, discounts, coupons, offers + announcement, orders status, transactions with filters/summary/detail/CSV, users/roles).
+
+## Implemented (2026-12-02)
+- All Phase 1 features above built. 12 sample perfumes, 3 sample offers, WELCOME10 coupon (all editable placeholders).
+- Verified: public APIs, quotes/coupons, category discount, admin CRUD, 401/403 guards, CSV export, UI screenshots (home/shop/product/cart desktop + 390px, admin).
+- NOT yet verified: real Razorpay payment (waiting for user's test keys; checkout returns "Online payments are not set up yet" until then).
+
+## Implemented (2026-12-05)
+- Order emails via Emergent managed email (sender "Irish Perfumes", reply-to info@irishperfumes.com): order confirmation to shopper + new-order alert to ADMIN_EMAIL when payment is marked paid; shipped / delivered / cancelled updates when admin changes status. Sent in background, outcome stored on order `emails.<flag>`. Files: emailer.py, email_guard.py, order_emails.py.
+- Verified: confirmation + shipped emails accepted (202). Admin alert fires with real payment (pending Razorpay keys).
+- Star reviews: only shoppers with a paid, non-cancelled order containing the perfume can review (1 per shopper, editable); shows average, distribution and list on product page, stars on cards; admin Reviews tab can hide/show. Product docs store rating_avg/rating_count.
+- Wishlist: heart on product cards and product page (sign-in required), saved per account in users.wishlist, /wishlist page and nav heart with count.
+
+## Backlog
+- P0: Add Razorpay test keys, test a full payment, register webhook URL `<site>/api/razorpay/webhook` (events: payment.captured, payment.failed, order.paid).
+- P1: Auto offers (Buy 2 get 1, free gift); switch to live keys; guest wishlist kept in browser.
+- P2: Gift wrap/messages, bundles, fragrance quiz, refunds, GST invoices, settlement reports, shipping tracking.
+
+## Next tasks
+Collect Razorpay keys → test checkout end to end → replace sample content/brand story placeholder.

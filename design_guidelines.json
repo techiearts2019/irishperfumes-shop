@@ -1,0 +1,131 @@
+{
+  "project_name": "Irish Perfumes E-Commerce Platform",
+  "archetype": "ARCHETYPE 1: ORGANIC & EARTHY & REFINED LUXURY (Soft & Airy)",
+  "aesthetic_essence": "Soft and airy: cream (#FAF8F5) and warm ivory (#F5EFE6) backgrounds, blush (#F2DDD9) and muted rose (#B86B77) accents, emerald/shamrock botanical whispers (#244235), ample breathing space, high-fashion serif for headlines paired with refined sans body.",
+  "theme": "light",
+  "typography": {
+    "font_family_heading": "Cormorant Garamond, 'Playfair Display', Georgia, serif",
+    "font_family_body": "Plus Jakarta Sans, 'DM Sans', -apple-system, sans-serif",
+    "font_family_mono": "JetBrains Mono, monospace",
+    "google_fonts_import": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap",
+    "h1_hero": "text-4xl sm:text-5xl lg:text-6xl font-serif font-light tracking-tight leading-[1.08] text-[#244235]",
+    "h2_section": "text-2xl sm:text-3xl lg:text-4xl font-serif font-normal tracking-tight text-[#244235]",
+    "h3_subsection": "text-xl sm:text-2xl font-serif font-medium text-[#2C2825]",
+    "h4_card": "text-lg sm:text-xl font-sans font-medium text-[#2C2825]",
+    "overline_label": "text-xs uppercase tracking-[0.22em] font-sans font-semibold text-[#8C6D62]",
+    "body_text": "text-base sm:text-sm font-sans font-normal text-[#5A524C] leading-relaxed",
+    "notes_pyramid_text": "text-xs font-sans tracking-wide uppercase text-[#8C6D62]"
+  },
+  "colors": {
+    "background_base": "#FAF8F5",
+    "background_ivory": "#F5EFE6",
+    "background_card": "#FFFFFF",
+    "background_blush_tint": "#FAF1EE",
+    "foreground_primary": "#244235",
+    "foreground_charcoal": "#2C2825",
+    "foreground_muted": "#6E645E",
+    "accent_rose": "#B86B77",
+    "accent_rose_light": "#F2DDD9",
+    "accent_emerald": "#224A38",
+    "accent_emerald_subtle": "#E8EFEA",
+    "accent_gold_champagne": "#C29B38",
+    "border_delicate": "rgba(44, 40, 37, 0.08)",
+    "border_accent": "rgba(184, 107, 119, 0.25)",
+    "shadow_soft": "0 10px 30px -10px rgba(44, 40, 37, 0.06)",
+    "shadow_floating": "0 20px 40px -15px rgba(36, 66, 53, 0.12)"
+  },
+  "brand_identity": {
+    "brand_name": "Irish Perfumes",
+    "tagline": "Whispers of Éire — Haute Parfumerie from Emerald Mist",
+    "logo_spec": "Delicate minimalist perfume flacon silhouette entwined with a single subtle shamrock/botanical leaf emblem in #244235 and #C29B38 champagne foil tone. Can be created cleanly as an inline SVG with 'IRISH PERFUMES' in tracking-[0.25em] serif.",
+    "announcement_bar": "Complimentary Shipping across Ireland & Worldwide on orders over €75 • Use code EMERALD15 for 15% off your first flacon"
+  },
+  "spacing_and_layout": {
+    "philosophy": "Generous Spacing (2x-3x normal). Maximum breathing room around luxury bottles and descriptions.",
+    "container_padding": "px-4 sm:px-8 lg:px-16 max-w-7xl mx-auto",
+    "section_vertical_space": "py-16 sm:py-24 lg:py-32",
+    "bento_grid_collections": "grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 (Hero Men: col-span-12 md:col-span-7, Women: col-span-12 md:col-span-5, Unisex: col-span-12 md:col-span-12 or 3-column split with asymmetric height ratios)",
+    "product_grid": "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-8"
+  },
+  "interactive_motion": {
+    "library": "framer-motion",
+    "hero_headline_reveal": "Split lines revealing one-by-one with staggered translateY: [20, 0] and opacity: [0, 1] over 0.8s easeOut.",
+    "hero_bottle_3d_tilt": "Use Framer Motion or pure mouse-tracking pointer coordinates: calculate rotX = (mouseY - centerY)*0.03 and rotY = -(mouseX - centerX)*0.03 with a soft spotlight radial-gradient overlay.",
+    "gentle_scroll_reveal": "whileInView with viewport={{ once: true, margin: '-50px' }} using gentle opacity and translateY 15px transitions.",
+    "cart_drawer_animation": "Slide in from right (x: '100%' -> 0) with a warm ivory backdrop and subtle shadow overlay.",
+    "reduced_motion": "All motion strictly respects user motion preferences with fallback instant reveals."
+  },
+  "image_urls": {
+    "hero_featured_bottle": "https://images.unsplash.com/photo-1593487568720-92097fb460fb?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1ODh8MHwxfHNlYXJjaHw0fHxsdXh1cnklMjBwZXJmdW1lJTIwYm90dGxlfGVufDB8fHx8MTc5NjIwNTcxM3ww&ixlib=rb-4.1.0&q=85",
+    "collection_women": "https://images.unsplash.com/photo-1543422655-ac1c6ca993ed?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1ODh8MHwxfHNlYXJjaHwzfHxsdXh1cnklMjBwZXJmdW1lJTIwYm90dGxlfGVufDB8fHx8MTc5NjIwNTcxM3ww&ixlib=rb-4.1.0&q=85",
+    "collection_men": "https://images.unsplash.com/photo-1759793500112-c588839cfc6e?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1ODh8MHwxfHNlYXJjaHw0fHxmcmFncmFuY2UlMjBzcHJheSUyMGdsYXNzJTIwYm90dGxlfGVufDB8fHx8MTc5NjIwNTcyMXww&ixlib=rb-4.1.0&q=85",
+    "collection_unisex": "https://images.unsplash.com/photo-1622618991746-fe6004db3a47?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1ODh8MHwxfHNlYXJjaHwyfHxsdXh1cnklMjBwZXJmdW1lJTIwYm90dGxlfGVufDB8fHx8MTc5NjIwNTcxM3ww&ixlib=rb-4.1.0&q=85",
+    "story_botanicals": "https://images.unsplash.com/photo-1615108395437-df128ad79e80?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNzl8MHwxfHNlYXJjaHwzfHxwZXJmdW1lJTIwaW5ncmVkaWVudHMlMjBmbG93ZXJzfGVufDB8fHx8MTc5NjIwNTcxM3ww&ixlib=rb-4.1.0&q=85",
+    "notes_ingredients_floral": "https://images.unsplash.com/photo-1527061011665-3652c757a4d4?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNzl8MHwxfHNlYXJjaHwxfHxwZXJmdW1lJTIwaW5ncmVkaWVudHMlMjBmbG93ZXJzfGVufDB8fHx8MTc5NjIwNTcxM3ww&ixlib=rb-4.1.0&q=85",
+    "lifestyle_spritz": "https://images.unsplash.com/photo-1784183972601-17a1b00ea05e?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1ODh8MHwxfHNlYXJjaHwzfHxmcmFncmFuY2UlMjBzcHJheSUyMGdsYXNzJTIwYm90dGxlfGVufDB8fHx8MTc5NjIwNTcyMXww&ixlib=rb-4.1.0&q=85",
+    "clear_minimal_flacon": "https://images.unsplash.com/photo-1458538977777-0549b2370168?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1ODh8MHwxfHNlYXJjaHwxfHxsdXh1cnklMjBwZXJmdW1lJTIwYm90dGxlfGVufDB8fHx8MTc5NjIwNTcxM3ww&ixlib=rb-4.1.0&q=85",
+    "botanical_drawing": "https://images.unsplash.com/photo-1515096788709-a3cf4ce0a4a6?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNzl8MHwxfHNlYXJjaHw0fHxwZXJmdW1lJTIwaW5ncmVkaWVudHMlMjBmbG93ZXJzfGVufDB8fHx8MTc5NjIwNTcxM3ww&ixlib=rb-4.1.0&q=85"
+  },
+  "key_features_and_components": {
+    "announcement_bar": {
+      "path": "src/components/AnnouncementBar.js",
+      "style": "bg-[#FAF1EE] text-[#8C6D62] border-b border-[#F2DDD9] py-2 px-4 text-xs font-sans tracking-widest text-center uppercase flex justify-between items-center"
+    },
+    "navbar": {
+      "path": "src/components/Navbar.js",
+      "style": "sticky top-0 z-50 backdrop-blur-xl bg-[#FAF8F5]/85 border-b border-[rgba(44,40,37,0.06)] px-4 sm:px-8 py-4 flex items-center justify-between transition-all duration-300",
+      "features": ["Logo with clover glyph", "Nav items: Collections (Men, Women, Unisex), Bestsellers, Offers, Brand Story", "Search trigger modal/drawer", "Cart button with animated badge counter", "Admin shortcut toggle link", "Mobile navigation sheet"]
+    },
+    "hero_section": {
+      "path": "src/components/HeroSection.js",
+      "elements": [
+        "Staggered headline lines: 'Scented by the Rain', 'Sculpted in Gold', 'Worn like Silk'",
+        "Clipped editorial frame with spotlit perfume flacon",
+        "Interactive subtle cursor-tilt/3D parallax on flacon container",
+        "Primary CTA button: 'Discover The Flacons' with pill-shaped soft emerald button and blush outline secondary CTA"
+      ]
+    },
+    "collections_bento": {
+      "path": "src/components/CollectionsBento.js",
+      "style": "Bento grid (Men, Women, Unisex) with soft-lit cropped imagery, subtle hover scale (1.02), category note previews, and quick browse CTAs"
+    },
+    "olfactory_notes_pyramid": {
+      "path": "src/components/NotesPyramid.js",
+      "details": "Visual 3-tier luxury pyramid with Top Notes (0-30m: Bergamot, Wild Clover, Pink Pepper), Heart Notes (30m-4h: Damask Rose, Irish Moss, Orris Root), Base Notes (4-18h: Aged Sandalwood, Ambergris, Peat Vanilla)."
+    },
+    "product_catalog_and_filters": {
+      "path": "src/pages/ShopPage.js",
+      "filters": ["Category (Men, Women, Unisex)", "Fragrance Family (Floral, Woody, Oriental, Fresh Citrus, Aquatic Moss)", "Bottle Size (30ml, 50ml, 100ml Extrait)", "Price Range slider", "Sorting: Featured, Price Low-High, Price High-Low, Highest Rated"]
+    },
+    "cart_drawer": {
+      "path": "src/components/CartDrawer.js",
+      "features": ["Slide-in drawer with Radix/Sheet or custom Framer Motion", "Item quantity stepper with smooth micro-interaction", "Coupon code input (e.g. EMERALD15, CLOVER20, FIRSTBOTTLE)", "Free shipping progress bar (e.g. 'Add €25 more for complimentary worldwide delivery')", "Direct 'Proceed to Checkout' action"]
+    },
+    "razorpay_checkout": {
+      "path": "src/components/CheckoutModal.js",
+      "features": [
+        "Payment integration: Razorpay checkout modal / script loader",
+        "Mock fallback mode if Razorpay credentials are test/absent: smoothly simulates order success, creates transaction reference and redirects to Order Confirmation",
+        "Shipping address form, coupon summary, order breakdown with tax & discounts"
+      ]
+    },
+    "admin_portal": {
+      "path": "src/pages/AdminDashboard.js",
+      "features": [
+        "High-density clean dashboard with metrics: Total Revenue, Orders, Average Order Value, Active Customers",
+        "Product Management: Add/edit perfume with image URL/file preview, fragrance family, notes pyramid (Top, Heart, Base), stock count, price",
+        "Coupons & Discounts Manager: Create coupon code, % discount, minimum spend, expiry date",
+        "Orders & Transactions: Table with status pills (Paid, Shipped, Delivered, Processing), Razorpay Payment ID, filter by category/date, and CSV Export button"
+      ]
+    }
+  },
+  "ui_ux_universal_guidelines": [
+    "Never use generic centered layouts or Inter font for headings; strictly use Cormorant Garamond for headings and Plus Jakarta Sans for body.",
+    "Do NOT use pure #000000 or harsh drop shadows. Always tint neutral tones with warm ivory/taupe (#FAF8F5, #2C2825, #6E645E).",
+    "Header and dropdowns MUST NEVER have 100% transparent backgrounds; always use solid or glassmorphism (backdrop-blur-xl bg-[#FAF8F5]/85 with 1px border).",
+    "All interactive elements (buttons, inputs, links, cart triggers, checkout CTAs, admin tabs) MUST include descriptive data-testid attributes (e.g. data-testid='add-to-cart-button', data-testid='checkout-button', data-testid='coupon-apply-btn').",
+    "Buttons should be styled as soft pill-shaped or rounded-full with gentle hover lifting (-translate-y-0.5) and focus rings matching #244235 or #B86B77.",
+    "Provide clear visual feedback with Sonner toast messages for actions like 'Added to Bag', 'Coupon Applied', 'Order Placed Successfully', 'Product Updated'.",
+    "All files created in the project should be .js / .jsx (not .tsx) as configured in the React CRA environment."
+  ]
+}
