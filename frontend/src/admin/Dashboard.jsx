@@ -18,11 +18,11 @@ export default function Dashboard() {
       </div>
       <div className="grid lg:grid-cols-2 gap-6 mt-8">
         <Card className="p-6">
-          <p className="eyebrow mb-4 flex items-center gap-2"><AlertTriangle className="w-3.5 h-3.5" /> Low stock (5 or fewer)</p>
+          <div className="flex justify-between mb-4"><p className="eyebrow flex items-center gap-2"><AlertTriangle className="w-3.5 h-3.5" /> Low stock (5 or fewer){d?.low_stock?.length ? ` · ${d.low_stock.length}` : ""}</p><Link to="/admin/products" data-testid="low-stock-restock-link" className="text-xs underline">Restock in Products</Link></div>
           {!d?.low_stock?.length ? <p className="text-sm text-[#6E645E]">All sizes are well stocked.</p> : (
             <ul className="space-y-2" data-testid="low-stock-list">
               {d.low_stock.map((s) => (
-                <li key={s.id + s.ml} className="flex justify-between text-sm"><span>{s.name} · {s.ml} ml</span><span className={s.stock === 0 ? "text-[#B3261E]" : "text-[#7A5A1E]"}>{s.stock} left{s.waiting > 0 ? ` · ${s.waiting} waiting for restock` : ""}</span></li>
+                <li key={s.id + s.ml} data-testid={`low-stock-row-${s.slug}-${s.ml}`} className="flex justify-between gap-3 text-sm"><span>{s.name} · {s.ml} ml{s.hidden ? " (hidden)" : ""}</span><span className={`text-right ${s.stock <= 0 ? "text-[#B3261E] font-semibold" : "text-[#7A5A1E]"}`}>{s.stock <= 0 ? "Sold out" : `${s.stock} left`}{s.waiting > 0 ? ` · ${s.waiting} waiting for restock` : ""}</span></li>
               ))}
             </ul>
           )}

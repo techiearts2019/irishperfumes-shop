@@ -244,7 +244,8 @@ async def build_quote(items: List[CartItem], coupon_code: Optional[str], user_id
             continue
         lines.append({"product_id": p["id"], "slug": p["slug"], "name": p["name"], "category": p["category"], "ml": it.ml,
                       "qty": qty, "unit_price": size["final_price"], "original_price": size["price"],
-                      "on_sale": size["off_percent"] > 0, "image": (p.get("images") or [""])[0],
+                      "on_sale": size["off_percent"] > 0,
+                      "stock_left": size["stock"] if size["stock"] <= LOW_STOCK_MAX else None, "image": (p.get("images") or [""])[0],
                       "line_total": size["final_price"] * qty})
     subtotal = sum(line["line_total"] for line in lines)
     original = sum(line["original_price"] * line["qty"] for line in lines)
@@ -1187,12 +1188,14 @@ async def admin_order_status(oid: str, body: StatusIn):
 @admin.get("/dashboard")
 async def admin_dashboard():
     paid = await db.orders.find({"payment_status": "paid", "status": {"$ne": "cancelled"}}, {"_id": 0, "total": 1}).to_list(10000)
-    products = await db.products.find({}, {"_id": 0, "id": 1, "name": 1, "sizes": 1, "slug": 1}).to_list(500)
+    products = await db.products.find({}, {"_id": 0, "id": 1, "name": 1, "sizes": 1, "slug": 1, "hidden": 1}).to_list(500)
     waiting = {}
     async for a in db.stock_alerts.find({"status": "pending"}, {"_id": 0, "product_id": 1, "ml": 1}):
         waiting[(a["product_id"], a["ml"])] = waiting.get((a["product_id"], a["ml"]), 0) + 1
-    low = [{"id": p["id"], "name": p["name"], "ml": s["ml"], "stock": s["stock"], "waiting": waiting.get((p["id"], s["ml"]), 0)}
-           for p in products for s in p.get("sizes", []) if s["stock"] <= 5]
+    low = sorted([{"id": p["id"], "slug": p["slug"], "name": p["name"], "ml": s["ml"], "stock": s["stock"], "hidden": bool(p.get("hidden")),
+                   "waiting": waiting.get((p["id"], s["ml"]), 0)}
+                  for p in products for s in p.get("sizes", []) if s["stock"] <= LOW_STOCK_MAX],
+                 key=lambda x: (x["stock"], x["name"], x["ml"]))
     recent = await db.orders.find({}, {"_id": 0}).sort("created_at", -1).to_list(6)
     return {"total_sales": sum(o["total"] for o in paid), "orders": len(paid),
             "pending": await db.orders.count_documents({"payment_status": {"$ne": "paid"}}),

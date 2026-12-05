@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth, useUser } from "@clerk/react";
 import { Lock, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
-import { CouponBox, Totals } from "@/components/CartDrawer";
+import { CouponBox, Totals, StockLeft } from "@/components/CartDrawer";
 import { SavingsNote } from "@/components/SavingsNote";
 import { useCart } from "@/context/CartContext";
 import { authed, errMsg, imgSrc, inr } from "@/lib/api";
@@ -101,7 +101,7 @@ export default function Checkout() {
               {(quote?.lines || []).map((l) => (
                 <div key={l.product_id + l.ml} className="flex gap-3 items-center">
                   <img src={imgSrc(l.image)} alt="" className="w-14 h-16 rounded-xl object-cover" />
-                  <div className="flex-1 min-w-0"><p className="text-sm font-medium truncate">{l.name}</p><p className="text-xs text-[#6E645E]">{l.ml} ml × {l.qty}</p></div>
+                  <div className="flex-1 min-w-0"><p className="text-sm font-medium truncate">{l.name}</p><p className="text-xs text-[#6E645E]">{l.ml} ml × {l.qty}</p><StockLeft l={l} /></div>
                   <p className="text-sm">{inr(l.line_total)}</p>
                 </div>
               ))}

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { useAuth } from "@clerk/react";
-import { Minus, Plus, X, Tag, Truck } from "lucide-react";
+import { Flame, Minus, Plus, X, Tag, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useCart } from "@/context/CartContext";
@@ -62,6 +62,12 @@ export const Totals = ({ q }) => (
   </dl>
 );
 
+export const StockLeft = ({ l }) => l.stock_left ? (
+  <p data-testid={`cart-stock-left-${l.slug}-${l.ml}`} className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold bg-[#FFF4E0] text-[#8A4B00] rounded-full px-2.5 py-0.5">
+    <Flame className="w-3 h-3" /> {l.qty >= l.stock_left ? (l.stock_left === 1 ? "You have the last one" : `You have the last ${l.stock_left}`) : `Only ${l.stock_left} left`}
+  </p>
+) : null;
+
 const Line = ({ l, setQty }) => (
   <div className="flex gap-4" data-testid={`cart-line-${l.slug}-${l.ml}`}>
     <img src={imgSrc(l.image)} alt="" className="w-20 h-24 rounded-2xl object-cover bg-[#F5EFE6]" />
@@ -71,11 +77,12 @@ const Line = ({ l, setQty }) => (
         <button data-testid={`cart-remove-${l.slug}-${l.ml}`} onClick={() => setQty(l.product_id, l.ml, 0)} aria-label="Remove"><X className="w-4 h-4 text-[#6E645E]" /></button>
       </div>
       <p className="text-xs text-[#6E645E] mt-0.5">{l.ml} ml</p>
+      <StockLeft l={l} />
       <div className="flex items-center justify-between mt-3">
         <div className="flex items-center rounded-full border border-[#E8E0D6]">
           <button data-testid={`cart-dec-${l.slug}-${l.ml}`} className="p-2" onClick={() => setQty(l.product_id, l.ml, l.qty - 1)}><Minus className="w-3.5 h-3.5" /></button>
           <span className="w-6 text-center text-sm">{l.qty}</span>
-          <button data-testid={`cart-inc-${l.slug}-${l.ml}`} className="p-2" onClick={() => setQty(l.product_id, l.ml, l.qty + 1)}><Plus className="w-3.5 h-3.5" /></button>
+          <button data-testid={`cart-inc-${l.slug}-${l.ml}`} className="p-2 disabled:opacity-30" disabled={!!l.stock_left && l.qty >= l.stock_left} onClick={() => setQty(l.product_id, l.ml, l.qty + 1)}><Plus className="w-3.5 h-3.5" /></button>
         </div>
         <div className="text-right">
           <p className="text-sm font-medium text-[#012967]">{inr(l.line_total)}</p>

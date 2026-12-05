@@ -68,3 +68,7 @@ Collect Razorpay keys → test checkout end to end → replace sample content/br
 - Home Bestsellers is now one swipeable row (`BestsellersRow.jsx`, `/api/products?bestseller=true&sort=popular`), arrows on desktop only when there is more to scroll.
 - `bestseller_pick` on products (admin switch `pf-bestseller`); bestseller = top 4 by `sold` + picks. Admin list shows "Bestseller · auto/picked".
 - Low stock (<=5): `low_stock` (total) / `low_stock_size` (one size) from `price_product`; card badge + product page nudge `low-stock-nudge`.
+
+## Dec 2026 - Bag stock warning + dashboard low stock list
+- Quote lines carry `stock_left` (when <=5). `StockLeft` (CartDrawer.jsx) shows "Only N left" / "You have the last N" in bag and checkout summary (`cart-stock-left-{slug}-{ml}`); bag + button disabled at the limit.
+- Admin dashboard low-stock list (already existed) now sorted fewest first, shows count, "Sold out", hidden flag and a link to Products (`low-stock-row-{slug}-{ml}`).
