@@ -60,33 +60,54 @@ const OfferForm = ({ offer, call, products, onClose, onSaved }) => {
   );
 };
 
-const StoreSettings = () => {
+const LINKS = [["none", "No link"], ["offer", "An offer"], ["category", "A category"], ["product", "A product"], ["sale", "Sale grid"], ["shop", "Whole shop"]];
+
+const AnnLink = ({ m, k, onChange, offers, products }) => {
+  const t = m.link_type || "none";
+  const opts = { offer: offers.map((o) => [o.id, o.title]), category: CATEGORIES.map((c) => [c.value, c.label]), product: products.map((p) => [p.slug, p.name]) }[t];
+  return (
+    <div className="grid sm:grid-cols-2 gap-3 sm:col-span-2">
+      <Field label="Tapping opens"><select data-testid={`announcement-link-type-${k}`} className={inputCls} value={t} onChange={(e) => onChange({ link_type: e.target.value, link_value: "" })}>
+        {LINKS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Field>
+      {opts && <Field label="Choose"><select data-testid={`announcement-link-value-${k}`} className={inputCls} value={m.link_value || ""} onChange={(e) => onChange({ link_value: e.target.value })}>
+        <option value="">Choose…</option>{opts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Field>}
+    </div>
+  );
+};
+
+const StoreSettings = ({ offers, products }) => {
   const { s, setS, save } = useSettings();
   if (!s) return null;
   const msgs = s.announcements || [];
-  const setMsg = (k, key, v) => setS({ ...s, announcements: msgs.map((m, j) => (j === k ? { ...m, [key]: v } : m)) });
+  const setMsg = (k, patch) => setS({ ...s, announcements: msgs.map((m, j) => (j === k ? { ...m, ...patch } : m)) });
+  const submit = () => {
+    const bad = msgs.findIndex((m) => ["offer", "category", "product"].includes(m.link_type) && !m.link_value);
+    if (bad >= 0) return toast.error(`Message ${bad + 1}: choose where it links to.`);
+    save(s);
+  };
   return (
     <Card className="p-6 mb-6" data-testid="store-settings">
       <p className="eyebrow mb-1">Announcement bar</p>
-      <p className="text-xs text-[#6E645E] mb-4">Messages rotate every 5 seconds. With an end date, a message shows a live countdown in its final 48 hours and disappears once it ends (11:59 pm India time).</p>
-      <div className="space-y-3">
+      <p className="text-xs text-[#6E645E] mb-4">Messages rotate every 5 seconds. With an end date, a message shows a live countdown in its final 48 hours and disappears once it ends (11:59 pm India time). Pick a link to make a message tappable.</p>
+      <div className="space-y-5">
         {msgs.map((m, k) => (
-          <div key={k} className="grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_180px_auto] gap-3 items-end" data-testid={`announcement-row-${k}`}>
-            <Field label={`Message ${k + 1}`} className="col-span-2 sm:col-span-1"><input data-testid={`announcement-text-${k}`} maxLength={200} className={inputCls} value={m.text || ""} onChange={(e) => setMsg(k, "text", e.target.value)} /></Field>
-            <Field label="Ends on (optional)"><input data-testid={`announcement-end-${k}`} type="date" className={inputCls} value={m.end || ""} onChange={(e) => setMsg(k, "end", e.target.value)} /></Field>
+          <div key={k} className="grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_180px_auto] gap-3 items-end pb-5 border-b border-[#E8E0D6] last:border-0" data-testid={`announcement-row-${k}`}>
+            <Field label={`Message ${k + 1}`} className="col-span-2 sm:col-span-1"><input data-testid={`announcement-text-${k}`} maxLength={200} className={inputCls} value={m.text || ""} onChange={(e) => setMsg(k, { text: e.target.value })} /></Field>
+            <Field label="Ends on (optional)"><input data-testid={`announcement-end-${k}`} type="date" className={inputCls} value={m.end || ""} onChange={(e) => setMsg(k, { end: e.target.value })} /></Field>
             <button data-testid={`announcement-remove-${k}`} onClick={() => setS({ ...s, announcements: msgs.filter((_, j) => j !== k) })} className="p-3 mb-0.5" aria-label="Remove message"><Trash2 className="w-4 h-4 text-[#6E645E]" /></button>
+            <AnnLink m={m} k={k} offers={offers} products={products} onChange={(p) => setMsg(k, p)} />
           </div>
         ))}
       </div>
       {msgs.length < 10 && (
-        <button data-testid="announcement-add" onClick={() => setS({ ...s, announcements: [...msgs, { text: "", end: "" }] })} className="text-sm mt-3 inline-flex items-center gap-1 text-[#012967]"><Plus className="w-4 h-4" /> Add message</button>
+        <button data-testid="announcement-add" onClick={() => setS({ ...s, announcements: [...msgs, { text: "", end: "", link_type: "none", link_value: "" }] })} className="text-sm mt-3 inline-flex items-center gap-1 text-[#012967]"><Plus className="w-4 h-4" /> Add message</button>
       )}
       <p className="eyebrow mt-8 mb-3">Shipping</p>
       <div className="grid sm:grid-cols-4 gap-4 items-end">
         <Field label="Shipping fee ₹"><input data-testid="settings-shipping-fee" type="number" className={inputCls} value={s.shipping_fee ?? 0} onChange={(e) => setS({ ...s, shipping_fee: e.target.value })} /></Field>
         <Field label="Free shipping above ₹"><input data-testid="settings-free-threshold" type="number" className={inputCls} value={s.free_shipping_threshold ?? 0} onChange={(e) => setS({ ...s, free_shipping_threshold: e.target.value })} /></Field>
       </div>
-      <Btn className="mt-5" data-testid="save-settings" onClick={() => save(s)}>Save</Btn>
+      <Btn className="mt-5" data-testid="save-settings" onClick={submit}>Save</Btn>
     </Card>
   );
 };
@@ -104,7 +125,7 @@ export default function OffersAdmin() {
     <div data-testid="admin-offers">
       <PageHead title="Offers & banners" sub="Home page slider, offer cards and the announcement bar"><Btn data-testid="add-offer-btn" onClick={() => setEditing({})}><Plus className="w-4 h-4" /> New offer</Btn></PageHead>
       <BannersManager />
-      <StoreSettings />
+      <StoreSettings offers={items} products={Array.isArray(prods) ? prods : []} />
       <p className="font-display text-3xl text-[#012967] mb-4">Offer cards</p>
       <Card className="divide-y divide-[#F0EAE2]">
         {!items.length && <p className="p-6 text-sm text-[#6E645E]">No offers yet.</p>}

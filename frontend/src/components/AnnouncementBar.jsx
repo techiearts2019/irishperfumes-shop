@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Sparkles, Timer } from "lucide-react";
+import { ArrowRight, Sparkles, Timer } from "lucide-react";
 import { API } from "@/lib/api";
 import { WINDOW, formatLeft, useRemaining } from "@/components/OfferCard";
 
@@ -24,7 +25,15 @@ const Message = ({ m, active, k }) => (
   <motion.div className="[grid-area:1/1] flex flex-wrap items-center justify-center gap-x-3 gap-y-1" initial={false}
     animate={{ opacity: active ? 1 : 0, y: active ? 0 : 6 }} transition={{ duration: 0.45 }}
     style={{ pointerEvents: active ? "auto" : "none" }} aria-hidden={!active} data-testid={`announcement-msg-${k}`}>
-    <span className="inline-flex items-center gap-2"><Sparkles className="w-3.5 h-3.5 text-[#E5C77A] shrink-0" /><span>{m.text}</span></span>
+    {m.href ? (
+      <Link to={m.href} tabIndex={active ? 0 : -1} data-testid={`announcement-link-${k}`}
+        className="group inline-flex items-center gap-2 hover:text-white underline-offset-4 decoration-[#E5C77A]/60 hover:underline">
+        <Sparkles className="w-3.5 h-3.5 text-[#E5C77A] shrink-0" /><span>{m.text}</span>
+        <ArrowRight className="w-3.5 h-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" />
+      </Link>
+    ) : (
+      <span className="inline-flex items-center gap-2"><Sparkles className="w-3.5 h-3.5 text-[#E5C77A] shrink-0" /><span>{m.text}</span></span>
+    )}
     <Countdown end={m.end} />
   </motion.div>
 );

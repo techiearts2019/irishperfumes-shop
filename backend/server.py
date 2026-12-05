@@ -260,6 +260,8 @@ async def store_info():
     s = await get_settings()
     msgs = s.get("announcements") or ([{"text": s["announcement"], "end": s.get("announcement_end")}] if s.get("announcement") else [])
     live = [m for m in msgs if m.get("text") and (not m.get("end") or today() <= m["end"])]
+    live = [{"text": m["text"], "end": m.get("end"),
+             "href": await banner_href(m) if m.get("link_type") and m.get("link_type") != "none" else ""} for m in live]
     ann = live[0]["text"] if live else ""
     end = live[0].get("end") if live else None
     return {"announcement": ann, "announcement_end": end, "announcements": live, "shipping_fee": s.get("shipping_fee", 0),
@@ -989,6 +991,8 @@ class CatDisc(BaseModel):
 class AnnouncementIn(BaseModel):
     text: str = Field(min_length=1, max_length=200)
     end: Optional[str] = None
+    link_type: Literal["none", "shop", "sale", "category", "product", "offer"] = "none"
+    link_value: str = Field("", max_length=200)
 
 
 class SettingsIn(BaseModel):

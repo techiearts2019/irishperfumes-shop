@@ -17,7 +17,7 @@ export const useSettings = () => {
     try {
       const { data: saved } = await call("put", "/admin/settings", {
         announcement: "", announcement_end: null,
-        announcements: (next.announcements || []).filter((m) => m.text?.trim()).map((m) => ({ text: m.text.trim(), end: m.end || null })),
+        announcements: (next.announcements || []).filter((m) => m.text?.trim()).map((m) => ({ text: m.text.trim(), end: m.end || null, link_type: m.link_type || "none", link_value: m.link_value || "" })),
         shipping_fee: Number(next.shipping_fee) || 0,
         free_shipping_threshold: Number(next.free_shipping_threshold) || 0,
         category_discounts: Object.fromEntries(CATEGORIES.map(({ value }) => {
