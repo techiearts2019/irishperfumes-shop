@@ -32,11 +32,26 @@ export function CartProvider({ children }) {
   const [open, setOpen] = useState(false);
   const synced = useRef(false);
 
+  // Runs before the auth effect: guests (and taps made before sign-in status is known) persist locally;
+  // on sign-out the account bag is not copied into the browser.
+  useEffect(() => {
+    if (!isLoaded || !isSignedIn) {
+      if (!synced.current) localStorage.setItem(KEY, JSON.stringify(items));
+      return;
+    }
+    if (!synced.current) return;
+    const t = setTimeout(() => authed(getToken, "put", "/me/cart", { items }).catch(() => {}), 500);
+    return () => clearTimeout(t);
+  }, [items, isLoaded, isSignedIn, getToken]);
+
   useEffect(() => {
     if (!isLoaded) return;
     if (!isSignedIn) {
-      synced.current = false;
-      setItems(load());
+      if (synced.current) {
+        synced.current = false;
+        localStorage.removeItem(KEY);
+        setItems([]);
+      }
       return;
     }
     (async () => {
@@ -50,17 +65,6 @@ export function CartProvider({ children }) {
       } catch {}
     })();
   }, [isLoaded, isSignedIn, getToken]);
-
-  useEffect(() => {
-    if (!isLoaded) return;
-    if (!isSignedIn) {
-      localStorage.setItem(KEY, JSON.stringify(items));
-      return;
-    }
-    if (!synced.current) return;
-    const t = setTimeout(() => authed(getToken, "put", "/me/cart", { items }).catch(() => {}), 500);
-    return () => clearTimeout(t);
-  }, [items, isLoaded, isSignedIn, getToken]);
 
   const add = useCallback((product_id, ml, qty = 1) => {
     setItems((cur) => merge(cur, [{ product_id, ml, qty }]));

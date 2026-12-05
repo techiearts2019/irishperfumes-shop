@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowRight, Check, Copy, Sparkles, Timer } from "lucide-react";
 import { API } from "@/lib/api";
+import { useCart } from "@/context/CartContext";
 import { WINDOW, formatLeft, useRemaining } from "@/components/OfferCard";
 
 const ROTATE_MS = 5000;
@@ -31,22 +32,27 @@ const copyText = async (t) => {
 };
 
 const CodeChip = ({ code, k, active }) => {
+  const { coupon, setCoupon, count } = useCart();
   const [done, setDone] = useState(false);
+  const applied = (coupon || "").toUpperCase() === code.toUpperCase();
   useEffect(() => {
     if (!done) return undefined;
     const t = setTimeout(() => setDone(false), 1800);
     return () => clearTimeout(t);
   }, [done]);
   const copy = async () => {
-    if (await copyText(code)) { setDone(true); toast.success(`Code ${code} copied — paste it at checkout`); }
-    else toast.error("Couldn't copy. Please note the code down.");
+    setCoupon(code);
+    setDone(true);
+    const copied = await copyText(code);
+    const tail = copied ? " (also copied)" : "";
+    toast.success(count ? `Code ${code} applied to your bag${tail}` : `Code ${code} saved — it applies as soon as you add a perfume${tail}`);
   };
   return (
-    <button type="button" onClick={copy} tabIndex={active ? 0 : -1} data-testid={`announcement-code-${k}`} aria-label={`Copy code ${code}`}
+    <button type="button" onClick={copy} tabIndex={active ? 0 : -1} data-testid={`announcement-code-${k}`} aria-label={`Apply code ${code}`}
       className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-[#E5C77A]/80 bg-white/10 hover:bg-white/20 active:scale-95 px-2.5 py-0.5 font-semibold tracking-[0.12em] text-white transition-[background-color,transform]">
       {code}
-      {done ? <Check className="w-3.5 h-3.5 text-[#E5C77A]" data-testid={`announcement-code-copied-${k}`} /> : <Copy className="w-3.5 h-3.5 text-[#E5C77A]" />}
-      <span className="sr-only sm:not-sr-only sm:normal-case sm:tracking-normal sm:font-normal sm:text-[#F5EFE6]/80">{done ? "Copied" : "Copy"}</span>
+      {done || applied ? <Check className="w-3.5 h-3.5 text-[#E5C77A]" data-testid={`announcement-code-applied-${k}`} /> : <Copy className="w-3.5 h-3.5 text-[#E5C77A]" />}
+      <span className="sr-only sm:not-sr-only sm:normal-case sm:tracking-normal sm:font-normal sm:text-[#F5EFE6]/80">{applied ? "Applied" : "Tap to apply"}</span>
     </button>
   );
 };
