@@ -1,10 +1,10 @@
 import { useSearchParams } from "react-router-dom";
 import { SignIn, SignUp } from "@clerk/react";
-import { LogoMark } from "@/components/Logo";
+import { Logo } from "@/components/Logo";
 
 const Shell = ({ children }) => (
   <div className="min-h-[70vh] flex flex-col items-center justify-center px-4 py-16 gap-6" data-testid="auth-page">
-    <LogoMark className="w-12 h-12" />
+    <Logo className="h-14" />
     {children}
   </div>
 );

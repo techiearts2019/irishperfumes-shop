@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, Route, Routes } from "react-router-dom";
 import { useAuth, UserButton } from "@clerk/react";
 import { LayoutDashboard, Package, Percent, Ticket, Megaphone, ShoppingCart, CreditCard, Users, ArrowLeft, Star } from "lucide-react";
-import { LogoMark } from "@/components/Logo";
+import { Logo } from "@/components/Logo";
 import { authed } from "@/lib/api";
 import Dashboard from "@/admin/Dashboard";
 import Products from "@/admin/Products";
@@ -39,7 +39,7 @@ export default function AdminApp() {
     <div className="min-h-screen bg-[#FAF8F5] lg:flex" data-testid="admin-panel">
       <aside className="lg:w-60 lg:min-h-screen bg-white border-b lg:border-b-0 lg:border-r border-[#E8E0D6] lg:sticky lg:top-0 lg:h-screen">
         <div className="flex items-center justify-between px-5 h-16">
-          <Link to="/admin" className="flex items-center gap-2"><LogoMark className="w-7 h-7" /><span className="font-display text-xl text-[#244235]">Admin</span></Link>
+          <Link to="/admin" className="flex items-center gap-2"><Logo className="h-8" /><span className="text-[10px] uppercase tracking-widest bg-[#E8EFEA] text-[#244235] rounded-full px-2 py-0.5">Admin</span></Link>
           <div className="lg:hidden"><UserButton /></div>
         </div>
         <nav className="flex lg:flex-col gap-1 px-3 pb-3 overflow-x-auto">
