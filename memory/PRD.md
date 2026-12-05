@@ -53,3 +53,6 @@ Storefront (home, shop filters/search/sort, product page with sizes + notes, off
 
 ## Next tasks
 Collect Razorpay keys → test checkout end to end → replace sample content/brand story placeholder.
+
+## Dec 2026 - Google sign-in removed
+- Sign-in methods changed to email + password only (Clerk `sign_in: ["email"]`). "Continue with Google" and the "or" divider no longer appear on /sign-in and /sign-up. No app code changed.
