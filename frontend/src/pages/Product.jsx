@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import axios from "axios";
-import { Minus, Plus, Check } from "lucide-react";
+import { Award, Minus, Plus, Check } from "lucide-react";
 import { toast } from "sonner";
 import { Price } from "@/components/Price";
 import { ProductCard } from "@/components/ProductCard";
@@ -74,6 +74,7 @@ export default function Product() {
           )}
         </div>
         <div className="lg:col-span-5 lg:pt-6">
+          {p.bestseller && <span data-testid="product-bestseller-badge" className="inline-flex items-center gap-1 mb-3 text-[11px] font-semibold tracking-wider uppercase bg-[#DCE3EC] text-[#012967] rounded-full px-3 py-1"><Award className="w-3 h-3" /> Bestseller</span>}
           <p className="eyebrow">{p.category} · {p.family}</p>
           <div className="flex items-start justify-between gap-4 mt-3">
             <h1 className="font-display text-5xl sm:text-6xl text-[#012967] leading-none" data-testid="product-name">{p.name}</h1>

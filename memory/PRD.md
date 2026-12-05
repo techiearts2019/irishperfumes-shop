@@ -59,3 +59,7 @@ Collect Razorpay keys → test checkout end to end → replace sample content/br
 
 ## Dec 2026 - Bolder type
 - All text one step heavier site-wide: body 500, serif headings (`.font-display`) 600, eyebrow labels 700; Tailwind weight scale shifted in `tailwind.config.js` (normal 500, medium 600, semibold 700, bold 800). Font families unchanged (Cormorant Garamond + Plus Jakarta Sans).
+
+## Dec 2026 - Heading typeface + Bestseller badge
+- Headings (`.font-display`) switched from Cormorant Garamond to Playfair Display 600 to echo the bold serif logo lettering; body font unchanged.
+- Bestseller badge: top 4 visible products by `sold` (units in paid orders, incremented in `mark_paid`; `with_bestsellers` in server.py) get `bestseller: true` in /api/products, product detail, related and wishlist. Shown on ProductCard (`bestseller-badge-{slug}`) and product page (`product-bestseller-badge`). Seeded sample products carry placeholder `sold` numbers.

@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Plus } from "lucide-react";
+import { Award, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Price } from "@/components/Price";
 import { HeartButton, Stars } from "@/components/Stars";
@@ -30,6 +30,7 @@ export const ProductCard = ({ p, index = 0 }) => {
           <div className="absolute top-4 left-4 flex flex-col items-start gap-1.5">
             {!p.in_stock && <span className="text-[11px] font-semibold tracking-wider uppercase bg-[#2C2825] text-white rounded-full px-3 py-1">Sold out</span>}
             {isNew(p) && <span data-testid={`new-badge-${p.slug}`} className="text-[11px] font-semibold tracking-wider uppercase bg-[#012967] text-white rounded-full px-3 py-1">New</span>}
+            {p.bestseller && <span data-testid={`bestseller-badge-${p.slug}`} className="inline-flex items-center gap-1 text-[11px] font-semibold tracking-wider uppercase bg-[#DCE3EC] text-[#012967] rounded-full px-3 py-1"><Award className="w-3 h-3" /> Bestseller</span>}
             {p.max_off > 0 && <span className="text-[11px] font-semibold tracking-wider uppercase bg-[#FAF8F5] text-[#012967] rounded-full px-3 py-1">{p.max_off}% off</span>}
           </div>
           <HeartButton product={p} className="absolute top-4 right-4 w-10 h-10 bg-[#FAF8F5]/90 backdrop-blur hover:bg-white" />
@@ -42,7 +43,7 @@ export const ProductCard = ({ p, index = 0 }) => {
         </div>
         <div className="pt-4 px-1">
           <p className="eyebrow !text-[10px]">{p.category} · {p.family}</p>
-          <h3 className="font-display text-2xl text-[#2C2825] mt-1 group-hover:text-[#012967] transition-colors">{p.name}</h3>
+          <h3 className="font-display text-xl sm:text-2xl text-[#2C2825] mt-1 group-hover:text-[#012967] transition-colors">{p.name}</h3>
           <div className="mt-1.5 text-sm"><span className="text-[#6E645E] mr-1.5">from</span><Price final={p.min_final} original={p.min_price} /></div>
           {p.rating_count > 0 && (
             <div className="mt-1.5 flex items-center gap-1.5 text-xs text-[#6E645E]" data-testid={`card-rating-${p.slug}`}><Stars value={p.rating_avg} size="w-3.5 h-3.5" /> {p.rating_avg} ({p.rating_count})</div>

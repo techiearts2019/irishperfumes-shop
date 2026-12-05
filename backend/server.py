@@ -153,6 +153,15 @@ async def get_settings() -> dict:
     return await db.settings.find_one({"id": "store"}, {"_id": 0}) or {}
 
 
+BESTSELLER_COUNT = 4
+
+
+async def with_bestsellers(settings: dict) -> dict:
+    top = await db.products.find({"hidden": {"$ne": True}, "sold": {"$gt": 0}}, {"_id": 0, "id": 1}).sort(
+        [("sold", -1), ("created_at", 1)]).to_list(BESTSELLER_COUNT)
+    return {**settings, "bestsellers": {t["id"] for t in top}}
+
+
 def price_product(p: dict, settings: dict) -> dict:
     prod_active = window_active(p.get("sale_start"), p.get("sale_end"))
     prod_pct = (p.get("discount_percent") or 0) if prod_active else 0
@@ -167,7 +176,7 @@ def price_product(p: dict, settings: dict) -> dict:
             cands.append(s["sale_price"])
         final = min(cands)
         sizes.append({**s, "final_price": final, "off_percent": round((base - final) * 100 / base) if base else 0})
-    out = {**p, "sizes": sizes}
+    out = {**p, "sizes": sizes, "bestseller": p.get("id") in settings.get("bestsellers", ())}
     if sizes:
         cheapest = min(sizes, key=lambda x: x["final_price"])
         out.update(min_price=cheapest["price"], min_final=cheapest["final_price"],
@@ -291,7 +300,7 @@ async def list_products(category: Optional[str] = None, family: Optional[str] = 
     if q:
         rx = {"$regex": re.escape(q.strip()), "$options": "i"}
         query["$or"] = [{"name": rx}, {"notes.top": rx}, {"notes.heart": rx}, {"notes.base": rx}, {"family": rx}]
-    settings = await get_settings()
+    settings = await with_bestsellers(await get_settings())
     items = [price_product(p, settings) for p in await db.products.find(query, {"_id": 0}).to_list(500)]
     if on_sale:
         items = [p for p in items if p["on_sale"]]
@@ -311,7 +320,7 @@ async def get_product(slug: str):
     p = await db.products.find_one({"slug": slug, "hidden": {"$ne": True}}, {"_id": 0})
     if not p:
         raise HTTPException(404, "Perfume not found")
-    settings = await get_settings()
+    settings = await with_bestsellers(await get_settings())
     rel = await db.products.find({"hidden": {"$ne": True}, "id": {"$ne": p["id"]},
                                   "$or": [{"category": p["category"]}, {"family": p["family"]}]}, {"_id": 0}).to_list(8)
     return {"product": price_product(p, settings), "related": [price_product(r, settings) for r in rel[:4]]}
@@ -399,7 +408,7 @@ async def put_cart(body: CartIn, request: Request, member: dict = Depends(curren
 @api.get("/me/wishlist")
 async def get_wishlist(member: dict = Depends(current_member)):
     ids = member.get("wishlist") or []
-    settings = await get_settings()
+    settings = await with_bestsellers(await get_settings())
     prods = await db.products.find({"id": {"$in": ids}, "hidden": {"$ne": True}}, {"_id": 0}).to_list(200)
     by_id = {p["id"]: price_product(p, settings) for p in prods}
     return {"ids": ids, "items": [by_id[i] for i in reversed(ids) if i in by_id]}
