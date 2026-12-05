@@ -7,18 +7,25 @@ import { CATEGORIES, errMsg, inr } from "@/lib/api";
 export const useSettings = () => {
   const { data, call } = useAdmin("/admin/settings");
   const [s, setS] = useState(null);
-  useEffect(() => { if (data && !Array.isArray(data)) setS(data); }, [data]);
+  useEffect(() => {
+    if (data && !Array.isArray(data)) {
+      const legacy = data.announcement ? [{ text: data.announcement, end: data.announcement_end || "" }] : [];
+      setS({ ...data, announcements: data.announcements?.length ? data.announcements : legacy });
+    }
+  }, [data]);
   const save = async (next) => {
     try {
       const { data: saved } = await call("put", "/admin/settings", {
-        announcement: next.announcement || "", announcement_end: next.announcement_end || null, shipping_fee: Number(next.shipping_fee) || 0,
+        announcement: "", announcement_end: null,
+        announcements: (next.announcements || []).filter((m) => m.text?.trim()).map((m) => ({ text: m.text.trim(), end: m.end || null })),
+        shipping_fee: Number(next.shipping_fee) || 0,
         free_shipping_threshold: Number(next.free_shipping_threshold) || 0,
         category_discounts: Object.fromEntries(CATEGORIES.map(({ value }) => {
           const c = next.category_discounts?.[value] || {};
           return [value, { percent: Number(c.percent) || 0, start: c.start || null, end: c.end || null }];
         })),
       });
-      setS(saved);
+      setS({ ...saved, announcements: saved.announcements || [] });
       toast.success("Saved");
     } catch (e) { toast.error(errMsg(e)); }
   };

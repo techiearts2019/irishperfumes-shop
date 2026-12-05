@@ -22,8 +22,8 @@ export const PageHead = ({ title, sub, children }) => (
   </div>
 );
 
-export const Card = ({ children, className = "" }) => (
-  <div className={`rounded-[22px] bg-white border border-[#E8E0D6] ${className}`}>{children}</div>
+export const Card = ({ children, className = "", ...rest }) => (
+  <div {...rest} className={`rounded-[22px] bg-white border border-[#E8E0D6] ${className}`}>{children}</div>
 );
 
 export const Field = ({ label, children, className = "" }) => (

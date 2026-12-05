@@ -63,17 +63,30 @@ const OfferForm = ({ offer, call, products, onClose, onSaved }) => {
 const StoreSettings = () => {
   const { s, setS, save } = useSettings();
   if (!s) return null;
+  const msgs = s.announcements || [];
+  const setMsg = (k, key, v) => setS({ ...s, announcements: msgs.map((m, j) => (j === k ? { ...m, [key]: v } : m)) });
   return (
     <Card className="p-6 mb-6" data-testid="store-settings">
-      <p className="eyebrow mb-4">Announcement bar & shipping</p>
-      <div className="grid sm:grid-cols-5 gap-4 items-end">
-        <Field label="Announcement bar text" className="sm:col-span-2"><input data-testid="settings-announcement" className={inputCls} value={s.announcement || ""} onChange={(e) => setS({ ...s, announcement: e.target.value })} /></Field>
-        <Field label="Headline offer ends on (optional)"><input data-testid="settings-announcement-end" type="date" className={inputCls} value={s.announcement_end || ""} onChange={(e) => setS({ ...s, announcement_end: e.target.value })} /></Field>
+      <p className="eyebrow mb-1">Announcement bar</p>
+      <p className="text-xs text-[#6E645E] mb-4">Messages rotate every 5 seconds. With an end date, a message shows a live countdown in its final 48 hours and disappears once it ends (11:59 pm India time).</p>
+      <div className="space-y-3">
+        {msgs.map((m, k) => (
+          <div key={k} className="grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_180px_auto] gap-3 items-end" data-testid={`announcement-row-${k}`}>
+            <Field label={`Message ${k + 1}`} className="col-span-2 sm:col-span-1"><input data-testid={`announcement-text-${k}`} maxLength={200} className={inputCls} value={m.text || ""} onChange={(e) => setMsg(k, "text", e.target.value)} /></Field>
+            <Field label="Ends on (optional)"><input data-testid={`announcement-end-${k}`} type="date" className={inputCls} value={m.end || ""} onChange={(e) => setMsg(k, "end", e.target.value)} /></Field>
+            <button data-testid={`announcement-remove-${k}`} onClick={() => setS({ ...s, announcements: msgs.filter((_, j) => j !== k) })} className="p-3 mb-0.5" aria-label="Remove message"><Trash2 className="w-4 h-4 text-[#6E645E]" /></button>
+          </div>
+        ))}
+      </div>
+      {msgs.length < 10 && (
+        <button data-testid="announcement-add" onClick={() => setS({ ...s, announcements: [...msgs, { text: "", end: "" }] })} className="text-sm mt-3 inline-flex items-center gap-1 text-[#012967]"><Plus className="w-4 h-4" /> Add message</button>
+      )}
+      <p className="eyebrow mt-8 mb-3">Shipping</p>
+      <div className="grid sm:grid-cols-4 gap-4 items-end">
         <Field label="Shipping fee ₹"><input data-testid="settings-shipping-fee" type="number" className={inputCls} value={s.shipping_fee ?? 0} onChange={(e) => setS({ ...s, shipping_fee: e.target.value })} /></Field>
         <Field label="Free shipping above ₹"><input data-testid="settings-free-threshold" type="number" className={inputCls} value={s.free_shipping_threshold ?? 0} onChange={(e) => setS({ ...s, free_shipping_threshold: e.target.value })} /></Field>
       </div>
-      <p className="text-xs text-[#6E645E] mt-3">With an end date, the bar shows a live countdown in the final 48 hours and hides itself once the offer ends (11:59 pm India time).</p>
-      <Btn className="mt-4" data-testid="save-settings" onClick={() => save(s)}>Save</Btn>
+      <Btn className="mt-5" data-testid="save-settings" onClick={() => save(s)}>Save</Btn>
     </Card>
   );
 };

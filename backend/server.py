@@ -258,9 +258,11 @@ async def root():
 @api.get("/store")
 async def store_info():
     s = await get_settings()
-    end = s.get("announcement_end")
-    ann = s.get("announcement", "") if not end or today() <= end else ""
-    return {"announcement": ann, "announcement_end": end if ann else None, "shipping_fee": s.get("shipping_fee", 0),
+    msgs = s.get("announcements") or ([{"text": s["announcement"], "end": s.get("announcement_end")}] if s.get("announcement") else [])
+    live = [m for m in msgs if m.get("text") and (not m.get("end") or today() <= m["end"])]
+    ann = live[0]["text"] if live else ""
+    end = live[0].get("end") if live else None
+    return {"announcement": ann, "announcement_end": end, "announcements": live, "shipping_fee": s.get("shipping_fee", 0),
             "free_shipping_threshold": s.get("free_shipping_threshold", 0),
             "category_discounts": {k: v for k, v in (s.get("category_discounts") or {}).items()
                                    if v.get("percent") and window_active(v.get("start"), v.get("end"))}}
@@ -984,9 +986,15 @@ class CatDisc(BaseModel):
     end: Optional[str] = None
 
 
+class AnnouncementIn(BaseModel):
+    text: str = Field(min_length=1, max_length=200)
+    end: Optional[str] = None
+
+
 class SettingsIn(BaseModel):
     announcement: str = Field("", max_length=200)
     announcement_end: Optional[str] = None
+    announcements: List[AnnouncementIn] = Field(default_factory=list, max_length=10)
     shipping_fee: int = Field(ge=0)
     free_shipping_threshold: int = Field(ge=0)
     category_discounts: dict[Literal["men", "women", "unisex"], CatDisc]
