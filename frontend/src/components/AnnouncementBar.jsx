@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import axios from "axios";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowRight, Sparkles, Timer } from "lucide-react";
+import { ArrowRight, Check, Copy, Sparkles, Timer } from "lucide-react";
 import { API } from "@/lib/api";
 import { WINDOW, formatLeft, useRemaining } from "@/components/OfferCard";
 
@@ -21,22 +22,67 @@ const Countdown = ({ end }) => {
   );
 };
 
-const Message = ({ m, active, k }) => (
-  <motion.div className="[grid-area:1/1] flex flex-wrap items-center justify-center gap-x-3 gap-y-1" initial={false}
-    animate={{ opacity: active ? 1 : 0, y: active ? 0 : 6 }} transition={{ duration: 0.45 }}
-    style={{ pointerEvents: active ? "auto" : "none" }} aria-hidden={!active} data-testid={`announcement-msg-${k}`}>
-    {m.href ? (
-      <Link to={m.href} tabIndex={active ? 0 : -1} data-testid={`announcement-link-${k}`}
-        className="group inline-flex items-center gap-2 hover:text-white underline-offset-4 decoration-[#E5C77A]/60 hover:underline">
-        <Sparkles className="w-3.5 h-3.5 text-[#E5C77A] shrink-0" /><span>{m.text}</span>
-        <ArrowRight className="w-3.5 h-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" />
-      </Link>
-    ) : (
-      <span className="inline-flex items-center gap-2"><Sparkles className="w-3.5 h-3.5 text-[#E5C77A] shrink-0" /><span>{m.text}</span></span>
-    )}
-    <Countdown end={m.end} />
-  </motion.div>
-);
+const copyText = async (t) => {
+  try { await navigator.clipboard.writeText(t); return true; } catch {
+    const el = Object.assign(document.createElement("textarea"), { value: t });
+    document.body.appendChild(el); el.select();
+    const ok = document.execCommand("copy"); el.remove(); return ok;
+  }
+};
+
+const CodeChip = ({ code, k, active }) => {
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    if (!done) return undefined;
+    const t = setTimeout(() => setDone(false), 1800);
+    return () => clearTimeout(t);
+  }, [done]);
+  const copy = async () => {
+    if (await copyText(code)) { setDone(true); toast.success(`Code ${code} copied — paste it at checkout`); }
+    else toast.error("Couldn't copy. Please note the code down.");
+  };
+  return (
+    <button type="button" onClick={copy} tabIndex={active ? 0 : -1} data-testid={`announcement-code-${k}`} aria-label={`Copy code ${code}`}
+      className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-[#E5C77A]/80 bg-white/10 hover:bg-white/20 active:scale-95 px-2.5 py-0.5 font-semibold tracking-[0.12em] text-white transition-[background-color,transform]">
+      {code}
+      {done ? <Check className="w-3.5 h-3.5 text-[#E5C77A]" data-testid={`announcement-code-copied-${k}`} /> : <Copy className="w-3.5 h-3.5 text-[#E5C77A]" />}
+      <span className="sr-only sm:not-sr-only sm:normal-case sm:tracking-normal sm:font-normal sm:text-[#F5EFE6]/80">{done ? "Copied" : "Copy"}</span>
+    </button>
+  );
+};
+
+const splitCode = (text, code) => {
+  const i = code ? text.toLowerCase().indexOf(code.toLowerCase()) : -1;
+  return i < 0 ? [text, ""] : [text.slice(0, i), text.slice(i + code.length)];
+};
+
+const Part = ({ href, k, children, arrow, active }) => href ? (
+  <Link to={href} tabIndex={active ? 0 : -1} data-testid={`announcement-link-${k}`} className="group inline-flex items-center gap-2 hover:text-white underline-offset-4 decoration-[#E5C77A]/60 hover:underline">
+    <span>{children}</span>{arrow && <ArrowRight className="w-3.5 h-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" />}
+  </Link>
+) : <span>{children}</span>;
+
+const Message = ({ m, active, k }) => {
+  const [before, after] = splitCode(m.text, m.code);
+  const hasCode = Boolean(m.code) && m.text.toLowerCase().includes(m.code.toLowerCase());
+  return (
+    <motion.div className="[grid-area:1/1] flex flex-wrap items-center justify-center gap-x-3 gap-y-1" initial={false}
+      animate={{ opacity: active ? 1 : 0, y: active ? 0 : 6 }} transition={{ duration: 0.45 }}
+      style={{ pointerEvents: active ? "auto" : "none" }} aria-hidden={!active} data-testid={`announcement-msg-${k}`}>
+      <span className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+        <Sparkles className="w-3.5 h-3.5 text-[#E5C77A] shrink-0" />
+        {hasCode ? (
+          <>
+            {before.trim() && <Part href={m.href} k={k} active={active} arrow={!after.trim()}>{before.trim()}</Part>}
+            <CodeChip code={m.code} k={k} active={active} />
+            {after.trim() && <Part href={m.href} k={`${k}-b`} active={active} arrow>{after.trim()}</Part>}
+          </>
+        ) : <Part href={m.href} k={k} active={active} arrow>{m.text}</Part>}
+      </span>
+      <Countdown end={m.end} />
+    </motion.div>
+  );
+};
 
 export const AnnouncementBar = () => {
   const [msgs, setMsgs] = useState([]);

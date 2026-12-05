@@ -260,7 +260,13 @@ async def store_info():
     s = await get_settings()
     msgs = s.get("announcements") or ([{"text": s["announcement"], "end": s.get("announcement_end")}] if s.get("announcement") else [])
     live = [m for m in msgs if m.get("text") and (not m.get("end") or today() <= m["end"])]
-    live = [{"text": m["text"], "end": m.get("end"),
+    codes = [c["code"] for c in await db.coupons.find({"active": True}, {"_id": 0, "code": 1, "expires_at": 1, "usage_limit": 1, "used_count": 1}).to_list(500)
+             if not (c.get("expires_at") and today() > c["expires_at"]) and not (c.get("usage_limit") and c.get("used_count", 0) >= c["usage_limit"])]
+
+    def code_in(text):
+        return next((c for c in codes if re.search(rf"(?<![A-Za-z0-9_-]){re.escape(c)}(?![A-Za-z0-9_-])", text, re.I)), "")
+
+    live = [{"text": m["text"], "end": m.get("end"), "code": code_in(m["text"]),
              "href": await banner_href(m) if m.get("link_type") and m.get("link_type") != "none" else ""} for m in live]
     ann = live[0]["text"] if live else ""
     end = live[0].get("end") if live else None

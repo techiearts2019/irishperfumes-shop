@@ -18,6 +18,8 @@ msgs = [
     {"text": "TEST_sale", "link_type": "sale", "link_value": ""},
     {"text": "TEST_none", "link_type": "none", "link_value": ""},
     {"text": "TEST_legacy"},
+    {"text": "TEST_code use welcome10 today"},
+    {"text": "TEST_nocode WELCOME100 is not a coupon"},
 ]
 if live_offer:
     msgs.append({"text": "TEST_offer", "link_type": "offer", "link_value": live_offer["id"]})
@@ -38,7 +40,10 @@ try:
     assert hrefs["TEST_none"] == "" and hrefs["TEST_legacy"] == ""
     if live_offer:
         assert hrefs["TEST_offer"].startswith("/"), hrefs["TEST_offer"]
-    print("PASS announcement links")
+    codes = {m["text"]: m["code"] for m in pub["announcements"]}
+    assert codes["TEST_code use welcome10 today"] == "WELCOME10", codes
+    assert codes["TEST_nocode WELCOME100 is not a coupon"] == "" and codes["TEST_cat"] == "", codes
+    print("PASS announcement links + codes")
 finally:
     restore = dict(body, announcements=orig.get("announcements") or [])
     st, _ = call("PUT", "/admin/settings", at, restore)
