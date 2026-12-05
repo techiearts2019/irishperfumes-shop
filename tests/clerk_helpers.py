@@ -4,7 +4,6 @@ import subprocess
 import urllib.error
 import urllib.request
 
-from pymongo import MongoClient
 
 
 def secret(name):
@@ -21,6 +20,40 @@ def secret(name):
         except OSError:
             pass
     raise SystemExit(name + " missing")
+
+
+class _SyncTable:
+    def __init__(self, loop, table):
+        self.loop, self.table = loop, table
+
+    def find(self, flt=None, projection=None):
+        return self.loop.run_until_complete(self.table.find(flt, projection).to_list(None))
+
+    def delete_one(self, flt):
+        return self.delete_many(flt)
+
+    def __getattr__(self, name):
+        fn = getattr(self.table, name)
+        return lambda *a, **k: self.loop.run_until_complete(fn(*a, **k))
+
+
+class _SyncDB:
+    """Blocking access to the store's MySQL tables for test scripts."""
+    def __init__(self):
+        import asyncio
+        import sys
+        sys.path.insert(0, "/app/backend")
+        for name in ("MYSQL_HOST", "MYSQL_PORT", "MYSQL_DATABASE", "MYSQL_USER", "MYSQL_PASSWORD"):
+            os.environ[name] = secret(name)
+        from mysql_store import Store
+        self.loop, self.store = asyncio.new_event_loop(), Store()
+
+    def __getattr__(self, name):
+        return _SyncTable(self.loop, self.store[name])
+
+
+def test_db():
+    return _SyncDB()
 
 
 SK = secret("CLERK_SECRET_KEY")

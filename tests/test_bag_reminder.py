@@ -6,9 +6,9 @@ from datetime import datetime, timedelta, timezone
 sys.path.insert(0, "/app/tests")
 from clerk_helpers import call, secret, user  # noqa: E402
 from test_notifications_cron import cron  # noqa: E402
-from pymongo import MongoClient  # noqa: E402
 
-db = MongoClient(secret("MONGO_URL"))[secret("DB_NAME")]
+from clerk_helpers import test_db  # noqa: E402
+db = test_db()
 CS = secret("WEBHOOK_CRON_SECRET")
 mu, mt = user("shopper+clerk_test@example.com")
 ok = lambda c, m: print(("PASS " if c else "FAIL ") + m)

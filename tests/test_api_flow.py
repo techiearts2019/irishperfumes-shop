@@ -3,9 +3,9 @@ import sys
 
 sys.path.insert(0, "/app/tests")
 from clerk_helpers import call, secret, user  # noqa: E402
-from pymongo import MongoClient  # noqa: E402
 
-db = MongoClient(secret("MONGO_URL"))[secret("DB_NAME")]
+from clerk_helpers import test_db  # noqa: E402
+db = test_db()
 
 au, at = user("admin+clerk_test@example.com")
 mu, mt = user("shopper+clerk_test@example.com")

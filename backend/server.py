@@ -16,10 +16,7 @@ import httpx
 import requests
 from dotenv import load_dotenv
 from fastapi import APIRouter, Depends, FastAPI, File, HTTPException, Query, Request, Response, UploadFile
-from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, Field
-from pymongo import ASCENDING, DESCENDING, IndexModel, ReturnDocument
-from pymongo.errors import DuplicateKeyError
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.cors import CORSMiddleware
 
@@ -31,45 +28,28 @@ try:
     from backend.storage import APP_NAME, get_object, put_object
     from backend.seed import seed
     from backend import order_emails
+    from backend.mysql_store import DuplicateKeyError, ReturnDocument, Store, import_from_mongo
 except ModuleNotFoundError:
     from clerk_auth import clerk_router, require_user
     from storage import APP_NAME, get_object, put_object
     from seed import seed
     import order_emails
+    from mysql_store import DuplicateKeyError, ReturnDocument, Store, import_from_mongo
 
-client = AsyncIOMotorClient(os.environ['MONGO_URL'])
-db = client[os.environ['DB_NAME']]
+db = Store()
 logger = logging.getLogger(__name__)
 
-INDEXES: dict[str, list[IndexModel]] = {
-    "products": [IndexModel([("id", ASCENDING)], name="id", unique=True),
-                 IndexModel([("slug", ASCENDING)], name="slug", unique=True)],
-    "orders": [IndexModel([("id", ASCENDING)], name="id", unique=True),
-               IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)], name="user_created"),
-               IndexModel([("created_at", DESCENDING)], name="created_desc")],
-    "transactions": [IndexModel([("id", ASCENDING)], name="id", unique=True),
-                     IndexModel([("razorpay_order_id", ASCENDING)], name="rz_order"),
-                     IndexModel([("order_id", ASCENDING)], name="order_id"),
-                     IndexModel([("created_at", DESCENDING)], name="created_desc")],
-    "coupons": [IndexModel([("code", ASCENDING)], name="code", unique=True)],
-    "offers": [IndexModel([("id", ASCENDING)], name="id", unique=True)],
-    "users": [IndexModel([("user_id", ASCENDING)], name="user_id", unique=True)],
-    "reviews": [IndexModel([("product_id", ASCENDING), ("user_id", ASCENDING)], name="product_user", unique=True),
-                IndexModel([("id", ASCENDING)], name="id", unique=True)],
-    "files": [IndexModel([("storage_path", ASCENDING)], name="storage_path")],
-    "stock_alerts": [IndexModel([("user_id", ASCENDING), ("product_id", ASCENDING), ("ml", ASCENDING)], name="user_product_ml", unique=True),
-                     IndexModel([("status", ASCENDING), ("created_at", ASCENDING)], name="status_created")],
-    "cron_runs": [IndexModel([("run_id", ASCENDING)], name="run_id", unique=True)],
-}
 
-
-async def ensure_indexes() -> None:
-    for collection, models in INDEXES.items():
-        for model in models:
-            try:
-                await db[collection].create_indexes([model])
-            except Exception as exc:
-                logger.error("ensure_indexes(%s.%s): %s", collection, model.document["name"], exc)
+async def import_old_database() -> None:
+    """First start on MySQL: copy the records from the previous database once."""
+    if not os.environ.get("MONGO_URL") or await db.counters.find_one({"id": "mongo_import"}):
+        return
+    try:
+        copied = await import_from_mongo(db, os.environ["MONGO_URL"], os.environ["DB_NAME"])
+        await db.counters.insert_one({"id": "mongo_import", "seq": 1})
+        logger.info("Copied records from the previous database: %s", copied)
+    except Exception as exc:
+        logger.error("Copy from the previous database failed: %s", type(exc).__name__)
 
 
 app = FastAPI()
@@ -453,8 +433,8 @@ def public_name(member: dict) -> str:
 
 
 async def refresh_rating(product_id: str) -> None:
-    agg = await db.reviews.aggregate([{"$match": {"product_id": product_id, "hidden": {"$ne": True}}},
-                                      {"$group": {"_id": None, "avg": {"$avg": "$rating"}, "n": {"$sum": 1}}}]).to_list(1)
+    ratings = [r["rating"] for r in await db.reviews.find({"product_id": product_id, "hidden": {"$ne": True}}, {"rating": 1}).to_list(None)]
+    agg = [{"avg": sum(ratings) / len(ratings), "n": len(ratings)}] if ratings else []
     avg, n = (round(agg[0]["avg"], 1), agg[0]["n"]) if agg else (0, 0)
     await db.products.update_one({"id": product_id}, {"$set": {"rating_avg": avg, "rating_count": n}})
 
@@ -1334,13 +1314,11 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(level
 
 @app.on_event("startup")
 async def startup():
-    app.state.index_task = asyncio.create_task(ensure_indexes())
+    await db.ensure_schema()
+    await import_old_database()
     await seed(db)
 
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
-    app.state.index_task.cancel()
-    with suppress(asyncio.CancelledError):
-        await app.state.index_task
-    client.close()
+    await db.close()

@@ -5,10 +5,10 @@ from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, "/app/tests")
 from clerk_helpers import call, secret, user  # noqa: E402
-from pymongo import MongoClient  # noqa: E402
 import urllib.request, urllib.error, json  # noqa: E402,E401
 
-db = MongoClient(secret("MONGO_URL"))[secret("DB_NAME")]
+from clerk_helpers import test_db  # noqa: E402
+db = test_db()
 CS = secret("WEBHOOK_CRON_SECRET")
 API = [l.split("=", 1)[1].strip() for l in open("/app/frontend/.env") if l.startswith("REACT_APP_BACKEND_URL")][0] + "/api"
 au, at = user("admin+clerk_test@example.com")
@@ -26,7 +26,7 @@ def cron(token, run_id):
 
 
 p = db.products.find_one({"slug": "connemara-vetiver"}, {"_id": 0})
-db.products.update_one({"id": p["id"], "sizes.ml": 50}, {"$set": {"sizes.$.stock": 0}})
+call("PUT", f"/admin/products/{p['id']}/stock", at, {"ml": 50, "stock": 0})
 s, _ = call("PUT", "/me/stock-alerts", None, {"product_id": p["id"], "ml": 50})
 ok(s == 401, f"guest alert -> {s}")
 s, _ = call("PUT", "/me/stock-alerts", mt, {"product_id": p["id"], "ml": 100})

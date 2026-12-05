@@ -6,12 +6,12 @@ import uuid
 sys.path.insert(0, "/app/tests")
 sys.path.insert(0, "/app/backend")
 from clerk_helpers import call, secret, user  # noqa: E402
-from pymongo import MongoClient  # noqa: E402
 
 secret("CLERK_SECRET_KEY")  # loads backend env (also EMERGENT_EMAIL_KEY if dotenv-based)
 import order_emails  # noqa: E402
 
-db = MongoClient(secret("MONGO_URL"))[secret("DB_NAME")]
+from clerk_helpers import test_db  # noqa: E402
+db = test_db()
 au, at = user("admin+clerk_test@example.com")
 oid = str(uuid.uuid4())
 order = {"id": oid, "order_number": "TEST_IP-0001", "user_id": "TEST_user", "email": "delivered@resend.dev",
