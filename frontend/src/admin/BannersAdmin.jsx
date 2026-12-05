@@ -4,9 +4,15 @@ import { toast } from "sonner";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { useAdmin, PageHead, Card, Field, inputCls, Btn } from "@/admin/ui";
-import { CATEGORIES, errMsg, imgSrc } from "@/lib/api";
+import { CATEGORIES, errMsg, fmtDay, imgSrc } from "@/lib/api";
 
-const blank = { image: "", mobile_image: "", alt: "", link_type: "offer", link_value: "", active: true, sort: 0 };
+const blank = { image: "", mobile_image: "", alt: "", link_type: "offer", link_value: "", start_date: "", end_date: "", active: true, sort: 0 };
+const today = () => new Date().toISOString().slice(0, 10);
+const schedule = (b) => {
+  if (b.end_date && b.end_date < today()) return "Ended";
+  if (b.start_date && b.start_date > today()) return `Starts ${fmtDay(b.start_date)}`;
+  return b.end_date ? `Live until ${fmtDay(b.end_date)}` : "Always on";
+};
 
 const ImagePick = ({ label, hint, value, onChange, call, testid, tall }) => {
   const [busy, setBusy] = useState(false);
@@ -36,12 +42,13 @@ const ImagePick = ({ label, hint, value, onChange, call, testid, tall }) => {
 };
 
 const BannerForm = ({ banner, call, offers, products, onClose, onSaved }) => {
-  const [f, setF] = useState({ ...blank, ...banner });
+  const [f, setF] = useState({ ...blank, ...banner, start_date: banner.start_date || "", end_date: banner.end_date || "" });
   const set = (k, v) => setF((x) => ({ ...x, [k]: v }));
   const save = async () => {
     if (!f.image) return toast.error("Please upload the desktop banner image.");
     if (["offer", "category", "product"].includes(f.link_type) && !f.link_value) return toast.error("Please choose where the banner links to.");
-    const body = { image: f.image, mobile_image: f.mobile_image || "", alt: f.alt, link_type: f.link_type, link_value: f.link_value, active: f.active, sort: Number(f.sort) || 0 };
+    if (f.start_date && f.end_date && f.end_date < f.start_date) return toast.error("The end date must be after the start date.");
+    const body = { image: f.image, mobile_image: f.mobile_image || "", alt: f.alt, link_type: f.link_type, link_value: f.link_value, start_date: f.start_date || null, end_date: f.end_date || null, active: f.active, sort: Number(f.sort) || 0 };
     try {
       if (banner.id) await call("put", `/admin/banners/${banner.id}`, body);
       else await call("post", "/admin/banners", body);
@@ -63,7 +70,10 @@ const BannerForm = ({ banner, call, offers, products, onClose, onSaved }) => {
           {f.link_type === "category" && <Field label="Category"><select data-testid="bf-link-value" className={inputCls} value={f.link_value} onChange={(e) => set("link_value", e.target.value)}><option value="">Choose…</option>{CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}</select></Field>}
           {f.link_type === "product" && <Field label="Product"><select data-testid="bf-link-value" className={inputCls} value={f.link_value} onChange={(e) => set("link_value", e.target.value)}><option value="">Choose…</option>{products.map((p) => <option key={p.id} value={p.slug}>{p.name}</option>)}</select></Field>}
           <Field label="Order (lower first)"><input data-testid="bf-sort" type="number" className={inputCls} value={f.sort} onChange={(e) => set("sort", e.target.value)} /></Field>
+          <Field label="Show from (optional)"><input data-testid="bf-start" type="date" className={inputCls} value={f.start_date} onChange={(e) => set("start_date", e.target.value)} /></Field>
+          <Field label="Show until (optional)"><input data-testid="bf-end" type="date" className={inputCls} value={f.end_date} onChange={(e) => set("end_date", e.target.value)} /></Field>
         </div>
+        <p className="text-[11px] text-[#6E645E] -mt-2">Leave dates empty to show the banner until you switch it off. It appears on the start date and disappears after the end date.</p>
         <label className="flex items-center gap-2 text-sm"><Switch data-testid="bf-active" checked={f.active} onCheckedChange={(v) => set("active", v)} /> Show on home page</label>
         <div className="flex justify-end gap-2"><Btn variant="ghost" onClick={onClose}>Cancel</Btn><Btn data-testid="bf-save" onClick={save}>Save banner</Btn></div>
       </DialogContent>
@@ -103,6 +113,7 @@ export const BannersManager = () => {
                 <Monitor className="w-3.5 h-3.5" /> Desktop <span>·</span>
                 <Smartphone className="w-3.5 h-3.5" /> {b.mobile_image ? "Phone image" : "Centre crop on phones"} <span>·</span> {linkLabel(b)}
               </p>
+              <p className="text-xs text-[#012967] mt-0.5" data-testid={`banner-schedule-${b.id}`}>{schedule(b)}</p>
             </div>
             <Switch data-testid={`banner-toggle-${b.id}`} checked={b.active} onCheckedChange={(v) => toggle(b, v)} />
             <Btn variant="ghost" className="!px-3" onClick={() => setEditing(b)} data-testid={`edit-banner-${b.id}`}><Pencil className="w-4 h-4" /></Btn>

@@ -318,7 +318,8 @@ async def banner_href(b: dict) -> str:
 
 @api.get("/banners")
 async def public_banners():
-    items = await db.banners.find({"active": True, "deleted": {"$ne": True}}, {"_id": 0}).sort("sort", 1).to_list(20)
+    items = await db.banners.find({"active": True, "deleted": {"$ne": True}}, {"_id": 0}).sort("sort", 1).to_list(50)
+    items = [b for b in items if window_active(b.get("start_date"), b.get("end_date"))][:20]
     return [{"id": b["id"], "image": b["image"], "mobile_image": b.get("mobile_image") or "", "alt": b.get("alt") or "",
              "href": await banner_href(b)} for b in items]
 
@@ -1058,6 +1059,8 @@ class BannerIn(BaseModel):
     alt: str = Field("", max_length=160)
     link_type: Literal["shop", "sale", "category", "product", "offer"] = "shop"
     link_value: str = ""
+    start_date: Optional[str] = None
+    end_date: Optional[str] = None
     active: bool = True
     sort: int = 0
 

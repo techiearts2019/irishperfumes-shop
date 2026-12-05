@@ -7,6 +7,9 @@ import { HeartButton, Stars } from "@/components/Stars";
 import { useCart } from "@/context/CartContext";
 import { imgSrc } from "@/lib/api";
 
+const NEW_DAYS = 30;
+const isNew = (p) => !!p.created_at && Date.now() - new Date(p.created_at).getTime() < NEW_DAYS * 864e5;
+
 export const ProductCard = ({ p, index = 0 }) => {
   const { add } = useCart();
   const size = p.sizes?.find((s) => s.stock > 0);
@@ -24,12 +27,11 @@ export const ProductCard = ({ p, index = 0 }) => {
           <img src={imgSrc(p.images?.[0])} alt={p.name} loading="lazy"
             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(255,255,255,0.25),transparent_60%)]" />
-          {p.max_off > 0 && (
-            <span className="absolute top-4 left-4 text-[11px] font-semibold tracking-wider uppercase bg-[#FAF8F5] text-[#012967] rounded-full px-3 py-1">{p.max_off}% off</span>
-          )}
-          {!p.in_stock && (
-            <span className="absolute top-4 left-4 text-[11px] font-semibold tracking-wider uppercase bg-[#2C2825] text-white rounded-full px-3 py-1">Sold out</span>
-          )}
+          <div className="absolute top-4 left-4 flex flex-col items-start gap-1.5">
+            {!p.in_stock && <span className="text-[11px] font-semibold tracking-wider uppercase bg-[#2C2825] text-white rounded-full px-3 py-1">Sold out</span>}
+            {isNew(p) && <span data-testid={`new-badge-${p.slug}`} className="text-[11px] font-semibold tracking-wider uppercase bg-[#012967] text-white rounded-full px-3 py-1">New</span>}
+            {p.max_off > 0 && <span className="text-[11px] font-semibold tracking-wider uppercase bg-[#FAF8F5] text-[#012967] rounded-full px-3 py-1">{p.max_off}% off</span>}
+          </div>
           <HeartButton product={p} className="absolute top-4 right-4 w-10 h-10 bg-[#FAF8F5]/90 backdrop-blur hover:bg-white" />
           {size && (
             <button data-testid={`quick-add-${p.slug}`} onClick={quickAdd} aria-label="Quick add"
