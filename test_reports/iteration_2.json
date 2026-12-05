@@ -1,0 +1,20 @@
+{
+  "summary": "Auto-Apply Code + CartContext regression e2e tested on preview. All eight scenarios pass: (1) guest tapping announcement-code-0 with empty bag sets ip_coupon=WELCOME10, copies to clipboard, toast 'Code WELCOME10 saved — it applies as soon as you add a perfume (also copied)', chip shows check + 'Applied'; (2) with items, toast reads 'Code WELCOME10 applied to your bag (also copied)', drawer shows coupon-success 'Code WELCOME10 applied.' and Totals contain 'Coupon WELCOME10−₹250' with order-total ₹2,249 for one Atlantic Cliff 50 ml; (3) coupon-remove-btn clears ip_coupon and chip reverts to 'Tap to apply'. Regression: (a) add-to-cart-btn clicked immediately on fresh /product/atlantic-cliff navigation persists in ip_cart and survives reload (bug confirmed fixed); (b) after Clerk ticket sign-in as shopper the guest bag is merged into the account bag (nav cart shows 1, ip_cart removed from localStorage); (c) window.Clerk.signOut() empties the browser bag (ip_cart='[]', nav count blank) and signing back in restores the account bag (count=1); (d) qty +1 in drawer debounces and survives reload (count=2). Signed-in: tap chip then /checkout -> coupon-success visible and Totals include 'Coupon WELCOME10−₹250' (Razorpay not attempted). Mobile 390px: chip bounding box 125.9×22.5 px, tap works, toast appears. Bag and coupon cleared before finish; store settings untouched.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/tests/test_announcement_links.py"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "CartContext.jsx line 43: the save effect runs on every items/isLoaded change with a 500ms timeout; while signed in and synced, after the account bag is restored via the auth effect (which also PUTs the merged cart), this save effect will fire again and issue a redundant PUT /me/cart. Harmless but doubles network calls on login.",
+    "CartContext.jsx sign-out branch: localStorage.removeItem(KEY) + setItems([]) clears the coupon from state only implicitly — ip_coupon stays in localStorage after sign-out, so the next guest session inherits the signed-out user's coupon. Observed (ip_coupon survived sign-out). Minor leak of user-intent; consider clearing CKEY on sign-out too.",
+    "AnnouncementBar.CodeChip calls navigator.clipboard.writeText inside a user-gesture handler via an await — the gesture is preserved on modern browsers but some older Safari versions may reject the write after an await; current fallback (execCommand) covers it."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "n/a", "frontend": "100%"},
+  "test_credentials": "shopper+clerk_test@example.com via Clerk sign-in ticket (signIn.create strategy=ticket + setActive); admin not needed for this iteration.",
+  "seed_data_creation": "None. Added/removed one Atlantic Cliff 50 ml line in the shopper's account bag during test; drained to empty before finishing.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Use /app/tests/clerk_helpers.py to fetch sign-in tickets; prefer signing in via window.Clerk.client.signIn.create({strategy:'ticket',ticket}) then window.Clerk.setActive instead of navigating to /sign-in?__clerk_ticket (URL load consumes the ticket before Clerk mounts and the subsequent create() call returns 'invalid'). Sign-in tickets are single-use so mint N tokens per test. Account cart sync has a 500ms debounce — wait ~1.5s after qty/remove before reload. Selectors used: announcement-code-0, announcement-code-applied-0, add-to-cart-btn, nav-cart-btn, cart-drawer, coupon-success, coupon-remove-btn, order-totals, order-total, cart-inc-*, cart-remove-*.",
+  "rca of the issue": "N/A — feature and regression fixes verified."
+}

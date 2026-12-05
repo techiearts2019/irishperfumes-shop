@@ -50,6 +50,8 @@ export function CartProvider({ children }) {
       if (synced.current) {
         synced.current = false;
         localStorage.removeItem(KEY);
+        localStorage.removeItem(CKEY);
+        setCouponState("");
         setItems([]);
       }
       return;
