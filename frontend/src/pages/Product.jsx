@@ -7,6 +7,7 @@ import { Price } from "@/components/Price";
 import { ProductCard } from "@/components/ProductCard";
 import { Reviews } from "@/components/Reviews";
 import { HeartButton, Stars } from "@/components/Stars";
+import { StockAlertButton } from "@/components/StockAlertButton";
 import { useCart } from "@/context/CartContext";
 import { API, imgSrc } from "@/lib/api";
 
@@ -109,6 +110,7 @@ export default function Product() {
               {inStock ? "Add to bag" : "Sold out"}
             </button>
           </div>
+          {!inStock && <StockAlertButton product={p} ml={size.ml} />}
           <p className="mt-10 text-base text-[#5A524C] leading-relaxed" data-testid="product-description">{p.description}</p>
           <div className="mt-10"><p className="eyebrow mb-4">Fragrance notes</p><Notes notes={p.notes} /></div>
         </div>

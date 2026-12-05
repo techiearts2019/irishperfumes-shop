@@ -29,6 +29,8 @@ Storefront (home, shop filters/search/sort, product page with sizes + notes, off
 - Verified: confirmation + shipped emails accepted (202). Admin alert fires with real payment (pending Razorpay keys).
 - Star reviews: only shoppers with a paid, non-cancelled order containing the perfume can review (1 per shopper, editable); shows average, distribution and list on product page, stars on cards; admin Reviews tab can hide/show. Product docs store rating_avg/rating_count.
 - Wishlist: heart on product cards and product page (sign-in required), saved per account in users.wishlist, /wishlist page and nav heart with count.
+- Review request email: hourly platform cron (.emergent/crons.yml -> POST /api/cron/notifications, bearer WEBHOOK_CRON_SECRET, idempotent by run id in cron_runs) emails shoppers 3 days after an order is marked Delivered (delivered_at), listing perfumes not yet reviewed; sent only 9:00-21:00 IST, max 6 emails per run.
+- Back-in-stock alerts: on a sold-out size, signed-in shoppers tap "Email me when it's back" (stock_alerts). Emails go out immediately when admin restocks that size, with the hourly cron as a catch-up. Dashboard low-stock shows how many are waiting.
 
 ## Backlog
 - P0: Add Razorpay test keys, test a full payment, register webhook URL `<site>/api/razorpay/webhook` (events: payment.captured, payment.failed, order.paid).

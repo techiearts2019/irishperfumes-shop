@@ -1,0 +1,8 @@
+crons:
+  - name: shopper-notifications
+    description: "Hourly: emails back-in-stock alerts and review requests 3 days after delivery"
+    cron: "0 * * * *"
+    # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
+    endpoint: "{{BASE_URL}}/api/cron/notifications"
+    method: POST
+    enabled: true

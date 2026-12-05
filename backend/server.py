@@ -19,6 +19,7 @@ from fastapi import APIRouter, Depends, FastAPI, File, HTTPException, Query, Req
 from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, Field
 from pymongo import ASCENDING, DESCENDING, IndexModel, ReturnDocument
+from pymongo.errors import DuplicateKeyError
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.cors import CORSMiddleware
 
@@ -56,6 +57,9 @@ INDEXES: dict[str, list[IndexModel]] = {
     "reviews": [IndexModel([("product_id", ASCENDING), ("user_id", ASCENDING)], name="product_user", unique=True),
                 IndexModel([("id", ASCENDING)], name="id", unique=True)],
     "files": [IndexModel([("storage_path", ASCENDING)], name="storage_path")],
+    "stock_alerts": [IndexModel([("user_id", ASCENDING), ("product_id", ASCENDING), ("ml", ASCENDING)], name="user_product_ml", unique=True),
+                     IndexModel([("status", ASCENDING), ("created_at", ASCENDING)], name="status_created")],
+    "cron_runs": [IndexModel([("run_id", ASCENDING)], name="run_id", unique=True)],
 }
 
 
@@ -79,10 +83,14 @@ def now_iso() -> str:
 _bg_tasks: set = set()
 
 
-def email_later(coro, order_id: str, flag: str) -> None:
-    task = asyncio.create_task(order_emails.run_safely(coro, db, order_id, flag))
+def background(coro) -> None:
+    task = asyncio.create_task(coro)
     _bg_tasks.add(task)
     task.add_done_callback(_bg_tasks.discard)
+
+
+def email_later(coro, order_id: str, flag: str) -> None:
+    background(order_emails.run_safely(coro, db, order_id, flag))
 
 
 def today() -> str:
@@ -442,6 +450,146 @@ async def write_review(slug: str, body: ReviewIn, member: dict = Depends(current
     return await db.reviews.find_one({"product_id": p["id"], "user_id": member["user_id"]}, {"_id": 0, "user_id": 0})
 
 
+# ---------------- Back-in-stock alerts ----------------
+class AlertIn(BaseModel):
+    product_id: str
+    ml: int
+
+
+@api.get("/me/stock-alerts")
+async def my_stock_alerts(member: dict = Depends(current_member)):
+    return await db.stock_alerts.find({"user_id": member["user_id"], "status": "pending"},
+                                      {"_id": 0, "product_id": 1, "ml": 1}).to_list(200)
+
+
+@api.put("/me/stock-alerts")
+async def add_stock_alert(body: AlertIn, request: Request, member: dict = Depends(current_member)):
+    p = await db.products.find_one({"id": body.product_id, "hidden": {"$ne": True}}, {"_id": 0, "sizes": 1})
+    size = next((s for s in (p or {}).get("sizes", []) if s["ml"] == body.ml), None)
+    if not size:
+        raise HTTPException(404, "Perfume not found")
+    if size["stock"] > 0:
+        raise HTTPException(400, "This size is in stock now.")
+    if not member.get("email"):
+        raise HTTPException(400, "Your account has no email address.")
+    await db.stock_alerts.update_one(
+        {"user_id": member["user_id"], "product_id": body.product_id, "ml": body.ml},
+        {"$set": {"status": "pending", "email": member["email"], "attempts": 0, "created_at": now_iso(),
+                  "site_url": order_emails.safe_site(request.headers.get("origin"))},
+         "$setOnInsert": {"id": str(uuid.uuid4())}, "$inc": {"round": 1}}, upsert=True)
+    return {"ok": True}
+
+
+@api.delete("/me/stock-alerts/{product_id}/{ml}")
+async def remove_stock_alert(product_id: str, ml: int, member: dict = Depends(current_member)):
+    await db.stock_alerts.update_one({"user_id": member["user_id"], "product_id": product_id, "ml": ml, "status": "pending"},
+                                     {"$set": {"status": "cancelled"}})
+    return {"ok": True}
+
+
+# ---------------- Scheduled notifications ----------------
+REVIEW_DELAY_DAYS = 3
+IST = timezone(timedelta(hours=5, minutes=30))
+_notify_lock = asyncio.Lock()
+
+
+async def process_stock_alerts(limit: int) -> int:
+    sent = 0
+    settings = await get_settings()
+    async with _notify_lock:
+        for a in await db.stock_alerts.find({"status": "pending"}, {"_id": 0}).sort("created_at", 1).to_list(500):
+            if sent >= limit:
+                break
+            p = await db.products.find_one({"id": a["product_id"], "hidden": {"$ne": True}}, {"_id": 0})
+            size = next((s for s in price_product(p, settings)["sizes"] if s["ml"] == a["ml"]), None) if p else None
+            if not size or size["stock"] <= 0:
+                continue
+            try:
+                await order_emails.send_back_in_stock(a, p, size["final_price"])
+            except HTTPException as e:
+                if e.status_code in (429, 503):
+                    break
+                failed = a.get("attempts", 0) + 1 >= 3
+                await db.stock_alerts.update_one({"id": a["id"]}, {"$inc": {"attempts": 1}, **({"$set": {"status": "failed"}} if failed else {})})
+                continue
+            except Exception as exc:
+                logger.warning("Back-in-stock email failed: %s", exc)
+                await db.stock_alerts.update_one({"id": a["id"]}, {"$inc": {"attempts": 1}})
+                continue
+            await db.stock_alerts.update_one({"id": a["id"]}, {"$set": {"status": "sent", "sent_at": now_iso()}})
+            sent += 1
+    return sent
+
+
+async def process_review_requests(limit: int) -> int:
+    sent = 0
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=REVIEW_DELAY_DAYS)).isoformat()
+    async with _notify_lock:
+        orders = await db.orders.find({"status": "delivered", "delivered_at": {"$lte": cutoff},
+                                       "emails.review_request": {"$exists": False}}, {"_id": 0}).sort("delivered_at", 1).to_list(100)
+        for o in orders:
+            if sent >= limit:
+                break
+            reviewed = {r["product_id"] async for r in db.reviews.find({"user_id": o["user_id"]}, {"product_id": 1})}
+            todo, seen = [], set()
+            for line in o["items"]:
+                if line["product_id"] not in reviewed and line["product_id"] not in seen:
+                    seen.add(line["product_id"])
+                    todo.append({"name": line["name"], "slug": line["slug"]})
+            if not todo:
+                await db.orders.update_one({"id": o["id"]}, {"$set": {"emails.review_request": "skipped"}})
+                continue
+            try:
+                await order_emails.send_review_request(o, todo)
+            except HTTPException as e:
+                if e.status_code in (429, 503):
+                    break
+                await db.orders.update_one({"id": o["id"]}, {"$set": {"emails.review_request": "failed"}})
+                continue
+            except Exception as exc:
+                logger.warning("Review request email failed: %s", exc)
+                continue
+            await db.orders.update_one({"id": o["id"]}, {"$set": {"emails.review_request": "sent"}})
+            sent += 1
+    return sent
+
+
+async def run_notifications(run_id: str) -> None:
+    try:
+        stock = await process_stock_alerts(6)
+        reviews = 0
+        if 9 <= datetime.now(IST).hour < 21:
+            reviews = await process_review_requests(max(0, 6 - stock))
+        await db.cron_runs.update_one({"run_id": run_id}, {"$set": {"status": "done", "stock_sent": stock,
+                                                                    "reviews_sent": reviews, "finished_at": now_iso()}})
+    except Exception as exc:
+        logger.error("Notification run %s failed: %s", run_id, exc)
+        await db.cron_runs.update_one({"run_id": run_id}, {"$set": {"status": "error"}})
+
+
+@api.post("/cron/notifications")
+async def cron_notifications(request: Request):
+    # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
+    secret = os.environ.get("WEBHOOK_CRON_SECRET", "")
+    auth = request.headers.get("authorization", "")
+    token = auth[7:] if auth.lower().startswith("bearer ") else ""
+    if not secret or not token or not hmac.compare_digest(token, secret):
+        raise HTTPException(401, "Unauthorized")
+    try:
+        envelope = await request.json()
+    except ValueError:
+        raise HTTPException(400, "Invalid body")
+    run_id = request.headers.get("x-webhook-id") or (envelope.get("run_id") if isinstance(envelope, dict) else None)
+    if not run_id:
+        raise HTTPException(400, "Missing run id")
+    try:
+        await db.cron_runs.insert_one({"run_id": str(run_id), "status": "queued", "created_at": now_iso()})
+    except DuplicateKeyError:
+        return Response(status_code=200, content='{"status":"duplicate"}', media_type="application/json")
+    background(run_notifications(str(run_id)))
+    return Response(status_code=202, content='{"status":"accepted"}', media_type="application/json")
+
+
 # ---------------- Razorpay ----------------
 RZ_API = "https://api.razorpay.com/v1"
 
@@ -732,10 +880,14 @@ async def admin_create_product(body: ProductIn):
 
 @admin.put("/products/{pid}")
 async def admin_update_product(pid: str, body: ProductIn):
+    before = await db.products.find_one({"id": pid}, {"_id": 0, "sizes": 1})
     res = await db.products.find_one_and_update({"id": pid}, {"$set": body.model_dump()}, projection={"_id": 0},
                                                 return_document=ReturnDocument.AFTER)
     if not res:
         raise HTTPException(404, "Product not found")
+    was_out = {s["ml"] for s in (before or {}).get("sizes", []) if s["stock"] <= 0}
+    if any(s["stock"] > 0 and s["ml"] in was_out for s in res["sizes"]) and not res.get("hidden"):
+        background(process_stock_alerts(8))
     return res
 
 
@@ -884,7 +1036,10 @@ async def admin_order_status(oid: str, body: StatusIn):
         raise HTTPException(404, "Order not found")
     if body.status != "cancelled" and order["payment_status"] != "paid":
         raise HTTPException(400, "Only paid orders can be shipped or delivered.")
-    await db.orders.update_one({"id": oid}, {"$set": {"status": body.status, "updated_at": now_iso()}})
+    upd = {"status": body.status, "updated_at": now_iso()}
+    if body.status == "delivered" and order["status"] != "delivered":
+        upd["delivered_at"] = now_iso()
+    await db.orders.update_one({"id": oid}, {"$set": upd})
     if body.status != order["status"] and body.status in order_emails.STATUS_COPY:
         email_later(order_emails.send_status_update(order, body.status), oid, body.status)
     return {**order, "status": body.status}
@@ -894,7 +1049,10 @@ async def admin_order_status(oid: str, body: StatusIn):
 async def admin_dashboard():
     paid = await db.orders.find({"payment_status": "paid", "status": {"$ne": "cancelled"}}, {"_id": 0, "total": 1}).to_list(10000)
     products = await db.products.find({}, {"_id": 0, "id": 1, "name": 1, "sizes": 1, "slug": 1}).to_list(500)
-    low = [{"id": p["id"], "name": p["name"], "ml": s["ml"], "stock": s["stock"]}
+    waiting = {}
+    async for a in db.stock_alerts.find({"status": "pending"}, {"_id": 0, "product_id": 1, "ml": 1}):
+        waiting[(a["product_id"], a["ml"])] = waiting.get((a["product_id"], a["ml"]), 0) + 1
+    low = [{"id": p["id"], "name": p["name"], "ml": s["ml"], "stock": s["stock"], "waiting": waiting.get((p["id"], s["ml"]), 0)}
            for p in products for s in p.get("sizes", []) if s["stock"] <= 5]
     recent = await db.orders.find({}, {"_id": 0}).sort("created_at", -1).to_list(6)
     return {"total_sales": sum(o["total"] for o in paid), "orders": len(paid),

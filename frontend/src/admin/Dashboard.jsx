@@ -22,7 +22,7 @@ export default function Dashboard() {
           {!d?.low_stock?.length ? <p className="text-sm text-[#6E645E]">All sizes are well stocked.</p> : (
             <ul className="space-y-2" data-testid="low-stock-list">
               {d.low_stock.map((s) => (
-                <li key={s.id + s.ml} className="flex justify-between text-sm"><span>{s.name} · {s.ml} ml</span><span className={s.stock === 0 ? "text-[#B3261E]" : "text-[#7A5A1E]"}>{s.stock} left</span></li>
+                <li key={s.id + s.ml} className="flex justify-between text-sm"><span>{s.name} · {s.ml} ml</span><span className={s.stock === 0 ? "text-[#B3261E]" : "text-[#7A5A1E]"}>{s.stock} left{s.waiting > 0 ? ` · ${s.waiting} waiting for restock` : ""}</span></li>
               ))}
             </ul>
           )}

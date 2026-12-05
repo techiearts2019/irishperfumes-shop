@@ -89,6 +89,35 @@ def _order_link(order):
     return _button(f"{site}/orders/{order['id']}", "View your order") if site else ""
 
 
+async def send_review_request(order: dict, products: list[dict]) -> None:
+    """`products` are the not-yet-reviewed perfumes from this order: [{name, slug}]."""
+    name = escape(order["address"]["name"].split(" ")[0])
+    site = safe_site(order.get("site_url"))
+    rows = ""
+    for p in products:
+        link = (f'<a href="{escape(site)}/product/{escape(p["slug"])}#reviews" style="color:{INK};font-size:13px">Rate it &rarr;</a>'
+                if site else "")
+        rows += (f'<tr><td style="padding:10px 0;border-bottom:1px solid #EEE6DC;font-family:Georgia,serif;font-size:18px;color:{INK}">'
+                 f'{escape(p["name"])}</td><td align="right" style="padding:10px 0;border-bottom:1px solid #EEE6DC">{link}</td></tr>')
+    stars = f'<p style="margin:0 0 12px;font-size:22px;letter-spacing:4px;color:#C29B38">&#9733;&#9733;&#9733;&#9733;&#9733;</p>'
+    html = _layout("How are you finding your new scent?",
+                   f"Hi {name}, your order {escape(order['order_number'])} arrived a few days ago. A quick star rating and a line or two "
+                   "helps other shoppers find their perfect perfume.",
+                   stars + f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">{rows}</table>')
+    await send_email(to=[order["email"]], subject="How are you finding your Irish Perfumes order?",
+                     html=html, idempotency_key=f"review-request-{order['id']}")
+
+
+async def send_back_in_stock(alert: dict, product: dict, price: int) -> None:
+    site = safe_site(alert.get("site_url"))
+    btn = _button(f"{site}/product/{product['slug']}", "Shop it now") if site else ""
+    html = _layout(f"{escape(product['name'])} is back in stock",
+                   f"Good news — the {int(alert['ml'])} ml bottle of {escape(product['name'])} you saved is available again "
+                   f"at {inr(price)}. Stock is limited, so it may sell out again.", btn)
+    await send_email(to=[alert["email"]], subject=f"{product['name']} {int(alert['ml'])} ml is back in stock",
+                     html=html, idempotency_key=f"back-in-stock-{alert['id']}-{alert.get('round', 0)}")
+
+
 async def send_order_confirmation(order: dict) -> None:
     name = escape(order["address"]["name"].split(" ")[0])
     pay = order.get("payment") or {}
