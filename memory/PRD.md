@@ -63,3 +63,8 @@ Collect Razorpay keys → test checkout end to end → replace sample content/br
 ## Dec 2026 - Heading typeface + Bestseller badge
 - Headings (`.font-display`) switched from Cormorant Garamond to Playfair Display 600 to echo the bold serif logo lettering; body font unchanged.
 - Bestseller badge: top 4 visible products by `sold` (units in paid orders, incremented in `mark_paid`; `with_bestsellers` in server.py) get `bestseller: true` in /api/products, product detail, related and wishlist. Shown on ProductCard (`bestseller-badge-{slug}`) and product page (`product-bestseller-badge`). Seeded sample products carry placeholder `sold` numbers.
+
+## Dec 2026 - Bestsellers row, manual pick, low stock nudge (tested: /app/test_reports/iteration_3.json)
+- Home Bestsellers is now one swipeable row (`BestsellersRow.jsx`, `/api/products?bestseller=true&sort=popular`), arrows on desktop only when there is more to scroll.
+- `bestseller_pick` on products (admin switch `pf-bestseller`); bestseller = top 4 by `sold` + picks. Admin list shows "Bestseller · auto/picked".
+- Low stock (<=5): `low_stock` (total) / `low_stock_size` (one size) from `price_product`; card badge + product page nudge `low-stock-nudge`.
