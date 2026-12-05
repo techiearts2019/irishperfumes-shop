@@ -11,7 +11,7 @@ export const useSettings = () => {
   const save = async (next) => {
     try {
       const { data: saved } = await call("put", "/admin/settings", {
-        announcement: next.announcement || "", shipping_fee: Number(next.shipping_fee) || 0,
+        announcement: next.announcement || "", announcement_end: next.announcement_end || null, shipping_fee: Number(next.shipping_fee) || 0,
         free_shipping_threshold: Number(next.free_shipping_threshold) || 0,
         category_discounts: Object.fromEntries(CATEGORIES.map(({ value }) => {
           const c = next.category_discounts?.[value] || {};

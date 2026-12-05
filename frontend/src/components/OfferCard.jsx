@@ -3,11 +3,11 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight, Clock, Timer } from "lucide-react";
 import { imgSrc, offerLink, fmtDay } from "@/lib/api";
 
-const WINDOW = 48 * 3600 * 1000;
+export const WINDOW = 48 * 3600 * 1000;
 const endOf = (d) => new Date(`${d}T23:59:59+05:30`).getTime();
 const pad = (n) => String(n).padStart(2, "0");
 
-const useRemaining = (endDate) => {
+export const useRemaining = (endDate) => {
   const [now, setNow] = useState(Date.now());
   const left = endDate ? endOf(endDate) - now : null;
   const ticking = left !== null && left > 0 && left <= WINDOW;
@@ -19,15 +19,19 @@ const useRemaining = (endDate) => {
   return left;
 };
 
+export const formatLeft = (left) => {
+  const s = Math.floor(left / 1000);
+  const d = Math.floor(s / 86400);
+  return `${d ? `${d}d ` : ""}${pad(Math.floor((s % 86400) / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
+};
+
 const EndBadge = ({ o }) => {
   const left = useRemaining(o.end_date);
   if (left === null) return null;
   const base = "self-start mb-auto inline-flex items-center gap-1.5 text-[11px] tracking-widest uppercase rounded-full px-3 py-1";
   if (left <= 0) return <span className={`${base} bg-[#FAF8F5]/90 text-[#6E645E]`} data-testid={`offer-ended-${o.id}`}>Offer ended</span>;
   if (left > WINDOW) return <span className={`${base} bg-[#FAF8F5]/90 text-[#012967]`}><Clock className="w-3 h-3" /> Ends {fmtDay(o.end_date)}</span>;
-  const s = Math.floor(left / 1000);
-  const d = Math.floor(s / 86400);
-  const time = `${d ? `${d}d ` : ""}${pad(Math.floor((s % 86400) / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
+  const time = formatLeft(left);
   return (
     <span className={`${base} bg-[#012967] text-white shadow-[0_8px_20px_-8px_rgba(1,41,103,0.6)]`} data-testid={`offer-countdown-${o.id}`} aria-live="off">
       <Timer className="w-3.5 h-3.5 animate-pulse" /> Ends in <span className="font-mono tabular-nums tracking-normal text-xs">{time}</span>

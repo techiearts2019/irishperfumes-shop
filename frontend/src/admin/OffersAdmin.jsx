@@ -66,11 +66,13 @@ const StoreSettings = () => {
   return (
     <Card className="p-6 mb-6" data-testid="store-settings">
       <p className="eyebrow mb-4">Announcement bar & shipping</p>
-      <div className="grid sm:grid-cols-4 gap-4 items-end">
+      <div className="grid sm:grid-cols-5 gap-4 items-end">
         <Field label="Announcement bar text" className="sm:col-span-2"><input data-testid="settings-announcement" className={inputCls} value={s.announcement || ""} onChange={(e) => setS({ ...s, announcement: e.target.value })} /></Field>
+        <Field label="Headline offer ends on (optional)"><input data-testid="settings-announcement-end" type="date" className={inputCls} value={s.announcement_end || ""} onChange={(e) => setS({ ...s, announcement_end: e.target.value })} /></Field>
         <Field label="Shipping fee ₹"><input data-testid="settings-shipping-fee" type="number" className={inputCls} value={s.shipping_fee ?? 0} onChange={(e) => setS({ ...s, shipping_fee: e.target.value })} /></Field>
         <Field label="Free shipping above ₹"><input data-testid="settings-free-threshold" type="number" className={inputCls} value={s.free_shipping_threshold ?? 0} onChange={(e) => setS({ ...s, free_shipping_threshold: e.target.value })} /></Field>
       </div>
+      <p className="text-xs text-[#6E645E] mt-3">With an end date, the bar shows a live countdown in the final 48 hours and hides itself once the offer ends (11:59 pm India time).</p>
       <Btn className="mt-4" data-testid="save-settings" onClick={() => save(s)}>Save</Btn>
     </Card>
   );
