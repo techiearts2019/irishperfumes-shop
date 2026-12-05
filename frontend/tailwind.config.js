@@ -9,6 +9,7 @@ module.exports = {
   ],
   theme: {
     extend: {
+      fontWeight: { light: '400', normal: '500', medium: '600', semibold: '700', bold: '800' },
       borderRadius: {
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',

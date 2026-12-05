@@ -59,7 +59,7 @@ const BannerForm = ({ banner, call, offers, products, onClose, onSaved }) => {
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-lg bg-[#FAF8F5] max-h-[90vh] overflow-y-auto" data-testid="banner-form" data-lenis-prevent>
-        <DialogTitle className="font-display text-3xl font-normal text-[#012967]">{banner.id ? "Edit banner" : "New banner"}</DialogTitle>
+        <DialogTitle className="font-display text-3xl font-medium text-[#012967]">{banner.id ? "Edit banner" : "New banner"}</DialogTitle>
         <ImagePick label="Desktop & tablet image (required)" hint="Wide image, about 2.4 : 1 — e.g. 1945 × 808 px" value={f.image} onChange={(v) => set("image", v)} call={call} testid="bf-upload-desktop" />
         <ImagePick label="Phone image (optional)" hint="Tall image, 4 : 5 — e.g. 1080 × 1350 px. Without it, phones show the desktop image, cropped or fitted." value={f.mobile_image} onChange={(v) => set("mobile_image", v)} call={call} testid="bf-upload-mobile" tall />
         <Field label="Description for screen readers"><input data-testid="bf-alt" className={inputCls} value={f.alt} onChange={(e) => set("alt", e.target.value)} placeholder="e.g. Festive sale — up to 20% off" /></Field>

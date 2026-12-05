@@ -101,7 +101,7 @@ export const CartDrawer = () => {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetContent side="right" className="bg-[#FAF8F5] w-full sm:max-w-md flex flex-col p-0" data-testid="cart-drawer">
         <div className="px-6 pt-6 pb-4 border-b border-[#E8E0D6]">
-          <SheetTitle className="font-display text-3xl font-normal text-[#012967]">Your bag</SheetTitle>
+          <SheetTitle className="font-display text-3xl font-medium text-[#012967]">Your bag</SheetTitle>
         </div>
         {!items.length ? (
           <div className="flex-1 grid place-items-center text-center px-6">

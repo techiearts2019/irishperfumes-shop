@@ -128,7 +128,7 @@ export default function Shop() {
       </div>
       <Sheet open={mobile} onOpenChange={setMobile}>
         <SheetContent side="bottom" className="bg-[#FAF8F5] rounded-t-[28px] max-h-[85vh] overflow-y-auto" data-lenis-prevent>
-          <SheetTitle className="font-display text-3xl font-normal text-[#012967] mb-6">Filters</SheetTitle>
+          <SheetTitle className="font-display text-3xl font-medium text-[#012967] mb-6">Filters</SheetTitle>
           <Filters {...filterProps} />
           <button data-testid="mobile-filters-apply" onClick={() => setMobile(false)} className="mt-8 w-full rounded-full bg-[#012967] text-white py-3.5 text-sm">Show {items.length} perfumes</button>
         </SheetContent>

@@ -56,3 +56,6 @@ Collect Razorpay keys → test checkout end to end → replace sample content/br
 
 ## Dec 2026 - Google sign-in removed
 - Sign-in methods changed to email + password only (Clerk `sign_in: ["email"]`). "Continue with Google" and the "or" divider no longer appear on /sign-in and /sign-up. No app code changed.
+
+## Dec 2026 - Bolder type
+- All text one step heavier site-wide: body 500, serif headings (`.font-display`) 600, eyebrow labels 700; Tailwind weight scale shifted in `tailwind.config.js` (normal 500, medium 600, semibold 700, bold 800). Font families unchanged (Cormorant Garamond + Plus Jakarta Sans).

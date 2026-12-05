@@ -83,7 +83,7 @@ export default function Transactions() {
       </Card>
       <Sheet open={!!detail} onOpenChange={(o) => !o && setDetail(null)}>
         <SheetContent side="right" className="bg-[#FAF8F5] w-full sm:max-w-lg overflow-y-auto" data-testid="txn-detail" data-lenis-prevent>
-          <SheetTitle className="font-display text-3xl font-normal text-[#012967]">Payment {detail?.transaction?.order_number}</SheetTitle>
+          <SheetTitle className="font-display text-3xl font-medium text-[#012967]">Payment {detail?.transaction?.order_number}</SheetTitle>
           {detail && (
             <div className="mt-6 space-y-8">
               <dl>

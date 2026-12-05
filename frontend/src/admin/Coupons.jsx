@@ -25,7 +25,7 @@ const CouponForm = ({ coupon, call, onClose, onSaved }) => {
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-lg bg-[#FAF8F5]" data-testid="coupon-form">
-        <DialogTitle className="font-display text-3xl font-normal text-[#012967]">{coupon.id ? "Edit coupon" : "New coupon"}</DialogTitle>
+        <DialogTitle className="font-display text-3xl font-medium text-[#012967]">{coupon.id ? "Edit coupon" : "New coupon"}</DialogTitle>
         <div className="grid grid-cols-2 gap-4">
           <Field label="Code" className="col-span-2"><input data-testid="cf-code" className={`${inputCls} uppercase`} value={f.code} onChange={(e) => set("code", e.target.value.toUpperCase())} /></Field>
           <Field label="Type"><select data-testid="cf-type" className={inputCls} value={f.type} onChange={(e) => set("type", e.target.value)}><option value="percent">% off</option><option value="flat">Flat ₹ off</option></select></Field>

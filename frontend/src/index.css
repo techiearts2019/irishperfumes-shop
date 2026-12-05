@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -6,6 +6,7 @@
 body {
     margin: 0;
     font-family: "Plus Jakarta Sans", sans-serif;
+    font-weight: 500;
     background: #FAF8F5;
     color: #2C2825;
     -webkit-font-smoothing: antialiased;
@@ -15,12 +16,13 @@ body {
 ::selection { background: #DCE3EC; color: #012967; }
 
 .font-display { font-family: "Cormorant Garamond", Georgia, serif; }
+@layer base { .font-display { font-weight: 600; } }
 
 .eyebrow {
     font-size: 0.72rem;
     text-transform: uppercase;
     letter-spacing: 0.22em;
-    font-weight: 600;
+    font-weight: 700;
     color: #5C6B82;
 }
 
