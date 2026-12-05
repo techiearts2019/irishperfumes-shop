@@ -18,7 +18,7 @@ export default function Products() {
           <div key={p.id} className="flex items-center gap-4 p-4" data-testid={`admin-product-${p.slug}`}>
             <img src={imgSrc(p.images?.[0])} alt="" className="w-12 h-14 rounded-lg object-cover bg-[#F5EFE6]" />
             <div className="flex-1 min-w-0">
-              <p className="font-medium flex items-center gap-2 truncate">{p.name}{p.featured && <Star className="w-3.5 h-3.5 text-[#C29B38] fill-[#C29B38]" />}{p.hidden && <span className="text-[10px] uppercase tracking-wider bg-[#EDEAE7] rounded-full px-2 py-0.5 inline-flex items-center gap-1"><EyeOff className="w-3 h-3" />Hidden</span>}</p>
+              <p className="font-medium flex items-center gap-2 truncate">{p.name}{p.featured && <Star className="w-3.5 h-3.5 text-[#C29B38] fill-[#C29B38]" />}{p.bestseller && <span data-testid={`admin-bestseller-${p.slug}`} className="text-[10px] uppercase tracking-wider bg-[#DCE3EC] text-[#012967] rounded-full px-2 py-0.5 whitespace-nowrap">Bestseller{p.bestseller_pick ? " · picked" : " · auto"}</span>}{p.hidden && <span className="text-[10px] uppercase tracking-wider bg-[#EDEAE7] rounded-full px-2 py-0.5 inline-flex items-center gap-1"><EyeOff className="w-3 h-3" />Hidden</span>}</p>
               <p className="text-xs text-[#6E645E] capitalize">{p.category} · {p.family} · {p.sizes.map((s) => `${s.ml}ml: ${s.stock}`).join(" / ")}</p>
             </div>
             <div className="text-right text-sm hidden sm:block">

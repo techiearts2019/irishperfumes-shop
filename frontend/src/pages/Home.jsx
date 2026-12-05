@@ -5,6 +5,7 @@ import { Hero } from "@/components/home/Hero";
 import { Collections } from "@/components/home/Collections";
 import { Marquee } from "@/components/home/Marquee";
 import { Story } from "@/components/home/Story";
+import { BestsellersRow } from "@/components/home/BestsellersRow";
 import { OfferCard } from "@/components/OfferCard";
 import { ProductCard } from "@/components/ProductCard";
 import { API } from "@/lib/api";
@@ -26,7 +27,7 @@ export default function Home() {
   useEffect(() => {
     axios.get(`${API}/products?sort=newest&limit=8`).then((r) => setFresh(Array.isArray(r.data) ? r.data : [])).catch(() => {});
     axios.get(`${API}/offers?home=true`).then((r) => setOffers(Array.isArray(r.data) ? r.data : [])).catch(() => {});
-    axios.get(`${API}/products?sort=popular&limit=4`).then((r) => setBest(Array.isArray(r.data) ? r.data : [])).catch(() => {});
+    axios.get(`${API}/products?bestseller=true&sort=popular&limit=12`).then((r) => setBest(Array.isArray(r.data) ? r.data : [])).catch(() => {});
   }, []);
   return (
     <>
@@ -48,12 +49,7 @@ export default function Home() {
           </div>
         </section>
       )}
-      <section className="max-w-7xl mx-auto px-4 sm:px-8 py-16 sm:py-20" data-testid="bestsellers">
-        <SectionHead eyebrow="Most loved" title="Bestsellers" to="/shop?sort=popular" link="Shop bestsellers" />
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-10 sm:gap-x-6">
-          {best.map((p, i) => <ProductCard key={p.id} p={p} index={i} />)}
-        </div>
-      </section>
+      {best.length > 0 && <BestsellersRow items={best} head={<SectionHead eyebrow="Most loved" title="Bestsellers" to="/shop?sort=popular" link="Shop bestsellers" />} />}
       <Marquee />
       <Story />
     </>

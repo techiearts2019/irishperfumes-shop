@@ -9,7 +9,7 @@ import { CATEGORIES, FAMILIES, errMsg, imgSrc } from "@/lib/api";
 const toList = (s) => s.split(",").map((x) => x.trim()).filter(Boolean);
 const num = (v) => (v === "" || v === null || v === undefined ? null : Number(v));
 
-const blank = { name: "", category: "women", family: "floral", description: "", images: [], featured: false, hidden: false,
+const blank = { name: "", category: "women", family: "floral", description: "", images: [], featured: false, bestseller_pick: false, hidden: false,
   discount_percent: 0, sale_start: "", sale_end: "", sizes: [{ ml: 50, price: "", sale_price: "", stock: 10 }, { ml: 100, price: "", sale_price: "", stock: 10 }] };
 
 export const ProductForm = ({ product, call, onClose, onSaved }) => {
@@ -44,7 +44,7 @@ export const ProductForm = ({ product, call, onClose, onSaved }) => {
       name: f.name, category: f.category, family: f.family, description: f.description, images: f.images,
       notes: { top: toList(f.top), heart: toList(f.heart), base: toList(f.base) },
       sizes: f.sizes.map((s) => ({ ml: Number(s.ml), price: Number(s.price), sale_price: num(s.sale_price), stock: Number(s.stock) })),
-      featured: f.featured, hidden: f.hidden, discount_percent: Number(f.discount_percent) || 0,
+      featured: f.featured, bestseller_pick: !!f.bestseller_pick, hidden: f.hidden, discount_percent: Number(f.discount_percent) || 0,
       sale_start: f.sale_start || null, sale_end: f.sale_end || null,
     };
     try {
@@ -108,6 +108,7 @@ export const ProductForm = ({ product, call, onClose, onSaved }) => {
         <p className="text-xs text-[#6E645E] -mt-2">Sale dates apply to both the discount % and size sale prices. If a category discount is bigger, that one applies.</p>
         <div className="flex flex-wrap gap-6">
           <label className="flex items-center gap-2 text-sm"><Switch data-testid="pf-featured" checked={f.featured} onCheckedChange={(v) => set("featured", v)} /> Featured</label>
+          <label className="flex items-center gap-2 text-sm"><Switch data-testid="pf-bestseller" checked={!!f.bestseller_pick} onCheckedChange={(v) => set("bestseller_pick", v)} /> Show Bestseller tag</label>
           <label className="flex items-center gap-2 text-sm"><Switch data-testid="pf-hidden" checked={f.hidden} onCheckedChange={(v) => set("hidden", v)} /> Hidden from store</label>
         </div>
         <div className="flex justify-end gap-2">

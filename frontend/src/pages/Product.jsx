@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import axios from "axios";
-import { Award, Minus, Plus, Check } from "lucide-react";
+import { Award, Flame, Minus, Plus, Check } from "lucide-react";
 import { toast } from "sonner";
 import { Price } from "@/components/Price";
 import { ProductCard } from "@/components/ProductCard";
@@ -98,7 +98,10 @@ export default function Product() {
             </div>
           </div>
           <p className="mt-5 text-sm flex items-center gap-2" data-testid="stock-status">
-            {inStock ? <><Check className="w-4 h-4 text-[#012967]" /> {size.stock <= 5 ? `Only ${size.stock} left` : "In stock"}</> : <span className="text-[#B3261E]">Sold out in this size</span>}
+            {!inStock ? null : size.stock <= 5
+              ? <span data-testid="low-stock-nudge" className="inline-flex items-center gap-1.5 font-semibold bg-[#FFF4E0] text-[#8A4B00] rounded-full px-3 py-1"><Flame className="w-4 h-4" /> Only {size.stock} left in {size.ml} ml — order soon</span>
+              : <><Check className="w-4 h-4 text-[#012967]" /> In stock</>}
+            {inStock ? null : <span className="text-[#B3261E]">Sold out in this size</span>}
           </p>
           <div className="mt-6 flex gap-3">
             <div className="flex items-center rounded-full border border-[#E8E0D6] bg-white">

@@ -154,12 +154,14 @@ async def get_settings() -> dict:
 
 
 BESTSELLER_COUNT = 4
+LOW_STOCK_MAX = 5
 
 
 async def with_bestsellers(settings: dict) -> dict:
     top = await db.products.find({"hidden": {"$ne": True}, "sold": {"$gt": 0}}, {"_id": 0, "id": 1}).sort(
         [("sold", -1), ("created_at", 1)]).to_list(BESTSELLER_COUNT)
-    return {**settings, "bestsellers": {t["id"] for t in top}}
+    picks = await db.products.find({"hidden": {"$ne": True}, "bestseller_pick": True}, {"_id": 0, "id": 1}).to_list(500)
+    return {**settings, "bestsellers": {t["id"] for t in top + picks}}
 
 
 def price_product(p: dict, settings: dict) -> dict:
@@ -183,6 +185,10 @@ def price_product(p: dict, settings: dict) -> dict:
                    max_off=max(x["off_percent"] for x in sizes), in_stock=any(x["stock"] > 0 for x in sizes))
     else:
         out.update(min_price=0, min_final=0, max_off=0, in_stock=False)
+    left = sum(max(x["stock"], 0) for x in sizes)
+    low = min((x for x in sizes if 0 < x["stock"] <= LOW_STOCK_MAX), key=lambda x: x["stock"], default=None)
+    out["low_stock"] = left if 0 < left <= LOW_STOCK_MAX else 0
+    out["low_stock_size"] = {"ml": low["ml"], "left": low["stock"]} if low and not out["low_stock"] else None
     out["on_sale"] = out["max_off"] > 0
     return out
 
@@ -288,7 +294,7 @@ async def store_info():
 @api.get("/products")
 async def list_products(category: Optional[str] = None, family: Optional[str] = None, q: Optional[str] = None,
                         min_price: Optional[int] = None, max_price: Optional[int] = None,
-                        sort: str = "newest", on_sale: bool = False, featured: bool = False,
+                        sort: str = "newest", on_sale: bool = False, featured: bool = False, bestseller: bool = False,
                         limit: int = Query(100, ge=1, le=200)):
     query: dict = {"hidden": {"$ne": True}}
     if category:
@@ -304,6 +310,8 @@ async def list_products(category: Optional[str] = None, family: Optional[str] = 
     items = [price_product(p, settings) for p in await db.products.find(query, {"_id": 0}).to_list(500)]
     if on_sale:
         items = [p for p in items if p["on_sale"]]
+    if bestseller:
+        items = [p for p in items if p["bestseller"]]
     if min_price is not None:
         items = [p for p in items if p["min_final"] >= min_price]
     if max_price is not None:
@@ -934,6 +942,7 @@ class ProductIn(BaseModel):
     images: List[str] = []
     sizes: List[SizeIn] = Field(min_length=1)
     featured: bool = False
+    bestseller_pick: bool = False
     hidden: bool = False
     discount_percent: int = Field(0, ge=0, le=90)
     sale_start: Optional[str] = None
@@ -946,7 +955,7 @@ def slugify(s: str) -> str:
 
 @admin.get("/products")
 async def admin_products():
-    settings = await get_settings()
+    settings = await with_bestsellers(await get_settings())
     return [price_product(p, settings) for p in await db.products.find({}, {"_id": 0}).sort("created_at", -1).to_list(500)]
 
 

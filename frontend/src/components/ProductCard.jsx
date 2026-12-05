@@ -31,6 +31,8 @@ export const ProductCard = ({ p, index = 0 }) => {
             {!p.in_stock && <span className="text-[11px] font-semibold tracking-wider uppercase bg-[#2C2825] text-white rounded-full px-3 py-1">Sold out</span>}
             {isNew(p) && <span data-testid={`new-badge-${p.slug}`} className="text-[11px] font-semibold tracking-wider uppercase bg-[#012967] text-white rounded-full px-3 py-1">New</span>}
             {p.bestseller && <span data-testid={`bestseller-badge-${p.slug}`} className="inline-flex items-center gap-1 text-[11px] font-semibold tracking-wider uppercase bg-[#DCE3EC] text-[#012967] rounded-full px-3 py-1"><Award className="w-3 h-3" /> Bestseller</span>}
+            {p.low_stock > 0 && <span data-testid={`low-stock-badge-${p.slug}`} className="text-[11px] font-semibold tracking-wider uppercase bg-[#FFF4E0] text-[#8A4B00] rounded-full px-3 py-1">Only {p.low_stock} left</span>}
+            {p.low_stock_size && <span data-testid={`low-stock-badge-${p.slug}`} className="text-[11px] font-semibold tracking-wider uppercase bg-[#FFF4E0] text-[#8A4B00] rounded-full px-3 py-1">{p.low_stock_size.ml} ml · {p.low_stock_size.left} left</span>}
             {p.max_off > 0 && <span className="text-[11px] font-semibold tracking-wider uppercase bg-[#FAF8F5] text-[#012967] rounded-full px-3 py-1">{p.max_off}% off</span>}
           </div>
           <HeartButton product={p} className="absolute top-4 right-4 w-10 h-10 bg-[#FAF8F5]/90 backdrop-blur hover:bg-white" />
