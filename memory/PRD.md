@@ -75,3 +75,6 @@ Collect Razorpay keys → test checkout end to end → replace sample content/br
 
 ## Dec 2026 - Quick restock
 - `PUT /api/admin/products/{pid}/stock` {ml, stock} (admin only; triggers back-in-stock alerts when a sold-out size is refilled). Dashboard low-stock rows have an inline number box + Save (`restock-input-{slug}-{ml}`, `restock-save-{slug}-{ml}`).
+
+## Dec 2026 - Stock editing in admin products list
+- `StockCell.jsx`: every size in the admin products list has an inline stock box (`stock-input-{slug}-{ml}`), saved on Enter/blur via `PUT /api/admin/products/{pid}/stock`; Escape cancels. Amber border <=5, red at 0.
