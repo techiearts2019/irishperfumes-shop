@@ -9,6 +9,7 @@ import { useCart } from "@/context/CartContext";
 import { authed } from "@/lib/api";
 
 const LINKS = [
+  { to: "/", label: "Home" },
   { to: "/shop?category=women", label: "Women" },
   { to: "/shop?category=men", label: "Men" },
   { to: "/shop?category=unisex", label: "Unisex" },

@@ -22,7 +22,9 @@ const SectionHead = ({ eyebrow, title, to, link }) => (
 export default function Home() {
   const [offers, setOffers] = useState([]);
   const [best, setBest] = useState([]);
+  const [fresh, setFresh] = useState([]);
   useEffect(() => {
+    axios.get(`${API}/products?sort=newest&limit=8`).then((r) => setFresh(Array.isArray(r.data) ? r.data : [])).catch(() => {});
     axios.get(`${API}/offers?home=true`).then((r) => setOffers(Array.isArray(r.data) ? r.data : [])).catch(() => {});
     axios.get(`${API}/products?sort=popular&limit=4`).then((r) => setBest(Array.isArray(r.data) ? r.data : [])).catch(() => {});
   }, []);
@@ -30,6 +32,14 @@ export default function Home() {
     <>
       <Hero />
       <Collections />
+      {fresh.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-8 py-16 sm:py-20" data-testid="new-arrivals">
+          <SectionHead eyebrow="Just in" title="New arrivals" to="/shop?sort=newest" link="Shop new arrivals" />
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-10 sm:gap-x-6">
+            {fresh.map((p, i) => <ProductCard key={p.id} p={p} index={i} />)}
+          </div>
+        </section>
+      )}
       {offers.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 sm:px-8 py-16 sm:py-20" data-testid="home-offers">
           <SectionHead eyebrow="Offers" title="Now on offer" to="/offers" link="All offers" />

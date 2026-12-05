@@ -25,6 +25,7 @@ Storefront (home, shop filters/search/sort, product page with sizes + notes, off
 - NOT yet verified: real Razorpay payment (waiting for user's test keys; checkout returns "Online payments are not set up yet" until then).
 
 ## Implemented (2026-12-05)
+- Home: "New arrivals" section (8 newest products by created_at, after Collections, links to /shop?sort=newest); "Home" link added first in desktop and mobile nav.
 - Order emails via Emergent managed email (sender "Irish Perfumes", reply-to info@irishperfumes.com): order confirmation to shopper + new-order alert to ADMIN_EMAIL when payment is marked paid; shipped / delivered / cancelled updates when admin changes status. Sent in background, outcome stored on order `emails.<flag>`. Files: emailer.py, email_guard.py, order_emails.py.
 - Verified: confirmation + shipped emails accepted (202). Admin alert fires with real payment (pending Razorpay keys).
 - Star reviews: only shoppers with a paid, non-cancelled order containing the perfume can review (1 per shopper, editable); shows average, distribution and list on product page, stars on cards; admin Reviews tab can hide/show. Product docs store rating_avg/rating_count.
