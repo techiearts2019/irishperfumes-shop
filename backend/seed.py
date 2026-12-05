@@ -66,6 +66,11 @@ async def seed(db):
             "expires_at": None, "usage_limit": None, "once_per_user": True, "exclude_sale": False,
             "active": True, "used_count": 0, "created_at": now,
         })
+    if await db.banners.count_documents({}) == 0:
+        await db.banners.insert_one({"id": str(uuid.uuid4()), "sort": 0, "active": True, "created_at": now,
+                                     "image": "https://customer-assets-v7afamib.emergentagent.net/job_irishperfumes-shop--2z9fcx6e/artifacts/bed4879235fe1368_homepage-banner-1.jpg",
+                                     "mobile_image": "", "alt": "Irish Perfumes — Fragrance that defines you, for men and women",
+                                     "link_type": "shop", "link_value": ""})
     if await db.offers.count_documents({}) == 0:
         offers = [
             ("The Festive Edit", "Sample offer: up to 20% off selected perfumes for the season.", "/images/spritz.jpg", "sale", "", _d(30)),

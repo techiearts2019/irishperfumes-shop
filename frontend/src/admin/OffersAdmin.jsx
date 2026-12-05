@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { useAdmin, PageHead, Card, Field, inputCls, Btn } from "@/admin/ui";
 import { useSettings } from "@/admin/Discounts";
+import { BannersManager } from "@/admin/BannersAdmin";
 import { CATEGORIES, errMsg, fmtDay, imgSrc } from "@/lib/api";
 
 const blank = { title: "", text: "", image: "", link_type: "sale", link_value: "", end_date: "", show_home: true, active: true, sort: 0 };
@@ -86,8 +87,10 @@ export default function OffersAdmin() {
   };
   return (
     <div data-testid="admin-offers">
-      <PageHead title="Offers" sub="Banners on the home and Offers pages"><Btn data-testid="add-offer-btn" onClick={() => setEditing({})}><Plus className="w-4 h-4" /> New offer</Btn></PageHead>
+      <PageHead title="Offers & banners" sub="Home page slider, offer cards and the announcement bar"><Btn data-testid="add-offer-btn" onClick={() => setEditing({})}><Plus className="w-4 h-4" /> New offer</Btn></PageHead>
+      <BannersManager />
       <StoreSettings />
+      <p className="font-display text-3xl text-[#012967] mb-4">Offer cards</p>
       <Card className="divide-y divide-[#F0EAE2]">
         {!items.length && <p className="p-6 text-sm text-[#6E645E]">No offers yet.</p>}
         {items.map((o) => {

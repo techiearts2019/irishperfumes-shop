@@ -305,6 +305,24 @@ async def get_product(slug: str):
     return {"product": price_product(p, settings), "related": [price_product(r, settings) for r in rel[:4]]}
 
 
+# ---------------- Home banners ----------------
+async def banner_href(b: dict) -> str:
+    t, v = b.get("link_type"), b.get("link_value") or ""
+    if t == "offer":
+        o = await db.offers.find_one({"id": v, "active": True, "deleted": {"$ne": True}}, {"_id": 0})
+        if not o or (o.get("end_date") and o["end_date"] < today()):
+            return "/offers"
+        t, v = o.get("link_type"), o.get("link_value") or ""
+    return {"sale": "/offers#sale", "category": f"/shop?category={v}", "product": f"/product/{v}"}.get(t, "/shop")
+
+
+@api.get("/banners")
+async def public_banners():
+    items = await db.banners.find({"active": True, "deleted": {"$ne": True}}, {"_id": 0}).sort("sort", 1).to_list(20)
+    return [{"id": b["id"], "image": b["image"], "mobile_image": b.get("mobile_image") or "", "alt": b.get("alt") or "",
+             "href": await banner_href(b)} for b in items]
+
+
 @api.get("/offers")
 async def public_offers(home: bool = False):
     q: dict = {"active": True}
@@ -1032,6 +1050,43 @@ class OfferIn(BaseModel):
     show_home: bool = True
     active: bool = True
     sort: int = 0
+
+
+class BannerIn(BaseModel):
+    image: str = Field(min_length=1)
+    mobile_image: str = ""
+    alt: str = Field("", max_length=160)
+    link_type: Literal["shop", "sale", "category", "product", "offer"] = "shop"
+    link_value: str = ""
+    active: bool = True
+    sort: int = 0
+
+
+@admin.get("/banners")
+async def admin_banners():
+    return await db.banners.find({"deleted": {"$ne": True}}, {"_id": 0}).sort("sort", 1).to_list(100)
+
+
+@admin.post("/banners")
+async def admin_create_banner(body: BannerIn):
+    doc = {**body.model_dump(), "id": str(uuid.uuid4()), "created_at": now_iso()}
+    await db.banners.insert_one(doc.copy())
+    return doc
+
+
+@admin.put("/banners/{bid}")
+async def admin_update_banner(bid: str, body: BannerIn):
+    res = await db.banners.find_one_and_update({"id": bid}, {"$set": body.model_dump()}, projection={"_id": 0},
+                                               return_document=ReturnDocument.AFTER)
+    if not res:
+        raise HTTPException(404, "Banner not found")
+    return res
+
+
+@admin.delete("/banners/{bid}")
+async def admin_delete_banner(bid: str):
+    await db.banners.update_one({"id": bid}, {"$set": {"deleted": True, "active": False}})
+    return {"ok": True}
 
 
 @admin.get("/offers")
