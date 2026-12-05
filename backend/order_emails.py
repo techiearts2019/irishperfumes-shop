@@ -108,6 +108,26 @@ async def send_review_request(order: dict, products: list[dict]) -> None:
                      html=html, idempotency_key=f"review-request-{order['id']}")
 
 
+async def send_bag_reminder(user: dict, quote: dict) -> None:
+    first = escape((user.get("name") or "").split(" ")[0]) or "there"
+    site = safe_site(user.get("cart_site_url"))
+    rows = "".join(
+        f'<tr><td style="padding:8px 0;border-bottom:1px solid #EEE6DC;font-size:14px;color:#2C2825">'
+        f'{escape(l["name"])} &middot; {int(l["ml"])} ml &times; {int(l["qty"])}</td>'
+        f'<td align="right" style="padding:8px 0;border-bottom:1px solid #EEE6DC;font-size:14px">{inr(l["line_total"])}'
+        f'{" (on sale)" if l.get("on_sale") else ""}</td></tr>'
+        for l in quote["lines"])
+    total = _row("Bag total", inr(quote["subtotal"]), INK, True)
+    btn = _button(f"{site}/checkout", "Return to your bag") if site else ""
+    html = _layout("Your perfumes are waiting",
+                   f"Hi {first}, you left a few lovely scents in your bag. They're saved for you whenever you're ready — "
+                   "stock can run low on popular sizes.",
+                   f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">{rows}{total}</table>{btn}'
+                   f'<p style="margin:16px 0 0;font-size:12px;color:{MUTED}">We send just one reminder for each bag.</p>')
+    await send_email(to=[user["email"]], subject="You left something lovely in your bag",
+                     html=html, idempotency_key=f"bag-reminder-{user['user_id']}-{user['cart_updated_at']}")
+
+
 async def send_back_in_stock(alert: dict, product: dict, price: int) -> None:
     site = safe_site(alert.get("site_url"))
     btn = _button(f"{site}/product/{product['slug']}", "Shop it now") if site else ""

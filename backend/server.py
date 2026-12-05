@@ -353,9 +353,14 @@ async def get_cart(member: dict = Depends(current_member)):
 
 
 @api.put("/me/cart")
-async def put_cart(body: CartIn, member: dict = Depends(current_member)):
+async def put_cart(body: CartIn, request: Request, member: dict = Depends(current_member)):
     items = [i.model_dump() for i in body.items[:50]]
-    await db.users.update_one({"user_id": member["user_id"]}, {"$set": {"cart": items}})
+    upd: dict = {"cart": items}
+    if items != (member.get("cart") or []):
+        upd["cart_updated_at"] = now_iso()
+        if items:
+            upd["cart_site_url"] = order_emails.safe_site(request.headers.get("origin"))
+    await db.users.update_one({"user_id": member["user_id"]}, {"$set": upd})
     return {"items": items}
 
 
@@ -489,6 +494,7 @@ async def remove_stock_alert(product_id: str, ml: int, member: dict = Depends(cu
 
 # ---------------- Scheduled notifications ----------------
 REVIEW_DELAY_DAYS = 3
+BAG_REMINDER_HOURS = 24
 IST = timezone(timedelta(hours=5, minutes=30))
 _notify_lock = asyncio.Lock()
 
@@ -554,13 +560,49 @@ async def process_review_requests(limit: int) -> int:
     return sent
 
 
+async def process_bag_reminders(limit: int) -> int:
+    sent = 0
+    cutoff = (datetime.now(timezone.utc) - timedelta(hours=BAG_REMINDER_HOURS)).isoformat()
+    recent = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat()
+    async with _notify_lock:
+        users = await db.users.find({"cart.0": {"$exists": True}, "cart_updated_at": {"$lte": cutoff, "$gte": recent},
+                                     "email": {"$nin": [None, ""]}, **IN_ENV}, {"_id": 0, "wishlist": 0}).to_list(200)
+        for u in users:
+            if sent >= limit:
+                break
+            if u.get("cart_reminded_for") == u["cart_updated_at"]:
+                continue
+            mark = {"$set": {"cart_reminded_for": u["cart_updated_at"]}}
+            if await db.orders.find_one({"user_id": u["user_id"], "created_at": {"$gte": u["cart_updated_at"]}}, {"_id": 1}):
+                await db.users.update_one({"user_id": u["user_id"]}, mark)
+                continue
+            quote = await build_quote([CartItem(**i) for i in u["cart"]], None)
+            if not quote["lines"]:
+                await db.users.update_one({"user_id": u["user_id"]}, mark)
+                continue
+            try:
+                await order_emails.send_bag_reminder(u, quote)
+            except HTTPException as e:
+                if e.status_code in (429, 503):
+                    break
+                await db.users.update_one({"user_id": u["user_id"]}, mark)
+                continue
+            except Exception as exc:
+                logger.warning("Bag reminder failed: %s", exc)
+                continue
+            await db.users.update_one({"user_id": u["user_id"]}, mark)
+            sent += 1
+    return sent
+
+
 async def run_notifications(run_id: str) -> None:
     try:
         stock = await process_stock_alerts(6)
-        reviews = 0
+        reviews = bags = 0
         if 9 <= datetime.now(IST).hour < 21:
             reviews = await process_review_requests(max(0, 6 - stock))
-        await db.cron_runs.update_one({"run_id": run_id}, {"$set": {"status": "done", "stock_sent": stock,
+            bags = await process_bag_reminders(max(0, 6 - stock - reviews))
+        await db.cron_runs.update_one({"run_id": run_id}, {"$set": {"status": "done", "stock_sent": stock, "bags_sent": bags,
                                                                     "reviews_sent": reviews, "finished_at": now_iso()}})
     except Exception as exc:
         logger.error("Notification run %s failed: %s", run_id, exc)
@@ -1136,7 +1178,7 @@ async def admin_hide_review(rid: str, body: HideIn):
 # ---------------- Users (admin) ----------------
 @api.get("/users")
 async def list_users(member: dict = Depends(require_admin)):
-    users = await db.users.find(IN_ENV, {"_id": 0, "cart": 0, "wishlist": 0}).sort("created_at", -1).to_list(1000)
+    users = await db.users.find(IN_ENV, {"_id": 0, "cart": 0, "wishlist": 0, "cart_site_url": 0}).sort("created_at", -1).to_list(1000)
     return {"roles": ROLES, "users": [{**u, "role": effective_role(u.get("role"))} for u in users]}
 
 
