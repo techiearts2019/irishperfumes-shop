@@ -483,7 +483,8 @@ class Store:
                         host=os.environ["MYSQL_HOST"].strip(), port=int(os.environ["MYSQL_PORT"].strip()),
                         user=os.environ["MYSQL_USER"].strip(), password=os.environ["MYSQL_PASSWORD"],
                         db=os.environ["MYSQL_DATABASE"].strip(), charset="utf8mb4", autocommit=True,
-                        ssl=ssl.create_default_context(), connect_timeout=10, minsize=1, maxsize=8, pool_recycle=1500,
+                        ssl=None if os.environ.get("MYSQL_SSL") == "false" else ssl.create_default_context(),
+			#ssl=ssl.create_default_context(), connect_timeout=10, minsize=1, maxsize=8, pool_recycle=1500,
                         cursorclass=aiomysql.DictCursor)
         return await self.pool.acquire()
 
